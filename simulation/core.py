@@ -175,6 +175,9 @@ class Deviation:
     kind: str = "gaussian"
     length: float = 0.0   # stripe length (mm)
     angle: float = 0.0    # stripe orientation (rad)
+    dmap: Optional[np.ndarray] = field(default=None, repr=False)  # kind == "map": full dose-difference map
+    etype: str = ""       # physical error type (kind == "map")
+    delta: float = 0.0    # physical error magnitude (mm)
 
     def field(self, X: np.ndarray, Y: np.ndarray) -> np.ndarray:
         if self.kind == "gaussian":
@@ -184,6 +187,8 @@ class Deviation:
             u = c * (X - self.x) + s * (Y - self.y)
             v = -s * (X - self.x) + c * (Y - self.y)
             return self.amplitude * _edge(np.abs(v) - self.sigma, 0.7) * _edge(np.abs(u) - self.length / 2, 1.0)
+        if self.kind == "map":  # physically informed error (V3): precomputed on the scenario grid
+            return self.dmap
         raise ValueError(self.kind)
 
 
@@ -312,7 +317,11 @@ def make_scenario(cfg: ScenarioConfig, grid: Grid = Grid(), n_dev: Optional[int]
         raise ValueError(f"field_type must be one of {FIELD_TYPES}")
     rng = np.random.default_rng(cfg.seed)
     ref = reference_dose(cfg, grid, rng)
-    devs = sample_deviations(ref, grid, cfg, rng, n_dev)
+    if cfg.deviations.shape == "physical":
+        from .physical import sample_physical_errors
+        devs = sample_physical_errors(ref, grid, cfg, rng)
+    else:
+        devs = sample_deviations(ref, grid, cfg, rng, n_dev)
     X, Y = grid.mesh()
     dmap = np.zeros_like(ref)
     for d in devs:

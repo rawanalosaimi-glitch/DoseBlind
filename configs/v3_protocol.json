@@ -1,0 +1,20 @@
+{
+  "description": "V3 pre-registered confirmatory protocol (frozen before the confirmatory seeds were ever generated). See docs/V3_Confirmatory_Protocol.md.",
+  "sets": {
+    "confirm_physical": {"split": "v3_confirm", "shape": "physical", "n": 1000},
+    "confirm_gaussian": {"split": "v3_confirm_gauss", "shape": "gaussian", "n": 300},
+    "confirm_stripe": {"split": "v3_confirm_stripe", "shape": "stripe", "n": 300}
+  },
+  "primary": {"comparison": "cert_alloc_1_minus_fixed_half", "set": "confirm_physical", "population": "relevant errors (peak |dD| >= tolerance)",
+              "success": "difference > 0 AND exact two-sided McNemar p < 0.05 AND mean extra measurements of cert_alloc_1 <= 1.05"},
+  "secondary": {
+    "S1": {"comparison": "cert_alloc_2_minus_fixed_thirds", "success": "lower 95% CI of difference >= -0.01 AND mean extra measurements of cert_alloc_2 <= 1.60"},
+    "S2": {"comparison": "cert_alloc_1_minus_spacing_rule", "success": "difference > 0 AND Holm-adjusted exact McNemar p < 0.05"},
+    "S3": {"quantity": "calibration pred_single", "success": "ECE <= 0.05 AND AUC >= 0.90 AND Brier < Brier(naive_single)"}
+  },
+  "robustness": {"sets": ["confirm_gaussian", "confirm_stripe"], "comparison": "cert_alloc_1_minus_fixed_half",
+                 "failure_flag": "upper 95% CI of difference < -0.02 (clearly worse than the conventional shift)"},
+  "frozen_parameters": {"T_ALLOC_1": 0.80, "T_ALLOC_2": 0.92, "SPACING_RULE": {"5": 0, "7": 1, "10": 2},
+                        "LIB_DELTAS_mm": [0.5, 1.0, 2.0, 3.0], "TARGET_P": 0.95, "BLIND_SPOT_MM": 1.0, "LEAF_WIDTH_mm": 5.0},
+  "bootstrap_resamples": 2000, "seed": 2026
+}

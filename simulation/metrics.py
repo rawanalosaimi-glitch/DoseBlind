@@ -27,6 +27,14 @@ def _footprints(scn: Scenario):
     out = []
     for d in scn.truth.deviations:
         f = d.field(X, Y)
+        if d.kind == "map":  # V3 physical errors may contain hot AND cold parts
+            parts = []
+            for sg in (1.0, -1.0):
+                mk = sg * f >= tau / 2.0
+                if mk.any():
+                    parts.append((sg, distance_transform_edt(~mk) * g.res))
+            out.append(parts)
+            continue
         mask = np.abs(f) >= tau / 2.0
         if not mask.any():  # degenerate: keep the peak pixel
             mask = np.zeros_like(mask)
@@ -34,7 +42,7 @@ def _footprints(scn: Scenario):
             ix = int(np.clip(round((d.x + g.half_width) / g.res), 0, g.n - 1))
             mask[iy, ix] = True
         dist = distance_transform_edt(~mask) * g.res  # mm to footprint
-        out.append((np.sign(d.amplitude), dist))
+        out.append([(np.sign(d.amplitude), dist)])
     return out
 
 
@@ -60,11 +68,12 @@ def evaluate(scn: Scenario, measurements: List[Measurement]) -> Dict[str, float]
         pos = m.positions[fl]
         sgn = np.sign(m.residual[fl])
         attributed = np.zeros(len(pos), dtype=bool)
-        for j, (sj, dist) in enumerate(fps):
-            hit = (_lookup(dist, scn, pos) <= radius) & (sgn == sj)
-            if hit.any():
-                detected[j] = True
-            attributed |= hit
+        for j, parts in enumerate(fps):
+            for sj, dist in parts:
+                hit = (_lookup(dist, scn, pos) <= radius) & (sgn == sj)
+                if hit.any():
+                    detected[j] = True
+                attributed |= hit
         true_flags += int(attributed.sum())
         false_flags += int((~attributed).sum())
     # sampled fraction of the out-of-tolerance area
