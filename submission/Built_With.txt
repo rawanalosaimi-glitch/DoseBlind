@@ -13,3 +13,4 @@ FFmpeg (demo video)
 Pillow
 python-pptx
 Chromium (PDF rendering)
+Piper TTS (demo narration)

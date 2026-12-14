@@ -1,11 +1,16 @@
-"""Assemble ../FINAL_SUBMISSION_READY: Devpost ZIP, START_HERE.pdf (Arabic), Arabic PDFs, complete project ZIP.
+"""Assemble ../FINAL_SUBMISSION_READY: Devpost ZIP, START_HERE.pdf (Arabic), Arabic PDFs, complete project ZIP,
+git bundle and git-history file.
 
-Usage: CHROME_PATH=/opt/pw-browsers/chromium python scripts/package_final.py
+Usage:
+  CHROME_PATH=/opt/pw-browsers/chromium python scripts/package_final.py --docs   # 1) regenerate Arabic PDFs (commit them)
+  CHROME_PATH=/opt/pw-browsers/chromium python scripts/package_final.py          # 2) assemble the final folder
 """
 import html as H
 import os
 import pathlib
 import shutil
+import subprocess
+import sys
 import zipfile
 
 import markdown
@@ -14,11 +19,13 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FINAL = ROOT.parent / "FINAL_SUBMISSION_READY"
 SUB = ROOT / "submission"
-EXCL_DIRS = {".venv", "__pycache__", ".pytest_cache", "video_frames"}
+EXCL_DIRS = {".venv", "__pycache__", ".pytest_cache", "video_frames", "video_frames_short", ".git"}
 
 
-def zipdir(out, items, base, skip_ext=()):
+def zipdir(out, items, base, skip_ext=(), extra=()):
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for src, arc in extra:
+            z.write(src, pathlib.Path("DoseBlind-AI") / arc)
         for it in items:
             p = base / it
             files = [p] if p.is_file() else [f for f in p.rglob("*") if f.is_file()]
@@ -76,14 +83,14 @@ def start_here(sizes, gallery):
     caps = {
         "01_title.png": "DoseBlind AI — where should the next QA measurement go? (concept graphic)",
         "02_problem.png": "The problem: detector arrays only see dose where detectors are (concept illustration)",
-        "03_solution.png": "Our approach: measure, estimate missed-deviation risk, rank array shifts, re-measure",
+        "03_solution.png": "What we tested: can AI choose the extra measurement position? Answer: not better than the standard shift",
         "04_app_initial_measurement.png": "App screenshot: reference dose, initial detector array and residuals",
         "05_app_ai_risk_and_recommendation.png": "App screenshot: AI risk map of undetected deviations and recommended shift",
         "06_app_comparison.png": "App screenshot: retrospective strategy comparison for one illustrative scenario",
         "07_app_ground_truth_view.png": "App screenshot: ground truth shown for teaching only (never used by the AI)",
-        "08_results_sensitivity.png": "Held-out results: sensitivity of each strategy with 95% CIs (synthetic data)",
-        "09_results_paired.png": "Paired comparison: AI beats random shifts; vs half-spacing shift not significant",
-        "10_example_scenario.png": "Inside one scenario (illustrative, not representative)",
+        "08_results_sensitivity.png": "Pre-registered confirmatory results: AI-guided not better than the half-spacing shift (synthetic data)",
+        "09_results_paired.png": "Paired comparisons: earlier gains on non-independent data did not replicate on independent data",
+        "10_ai_inconclusive.png": "The AI was inconclusive in about 97% of scenarios: honest, but rarely actionable",
         "11_app_validation_page.png": "App screenshot: Performance & Validation page",
         "12_architecture.png": "System architecture of the implemented code",
     }
@@ -101,10 +108,12 @@ def start_here(sizes, gallery):
 <tr><td style='direction:ltr'>01_Devpost_Text/</td><td>نص الـElevator pitch، قصة المشروع، قائمة Built with</td></tr>
 <tr><td style='direction:ltr'>02_Thumbnail/</td><td>الصورة المصغرة 3:2</td></tr>
 <tr><td style='direction:ltr'>03_Gallery/</td><td>12 صورة للمعرض (كل صورة أقل من 5 ميغابايت)</td></tr>
-<tr><td style='direction:ltr'>04_Video/</td><td>فيديو العرض MP4 + ترجمة SRT + نص الرواية + لوحة المشاهد</td></tr>
+<tr><td style='direction:ltr'>04_Video/</td><td>فيديو العرض القصير المروي بالإنجليزية (أقل من دقيقتين) + ترجمة SRT + النص + لوحة المشاهد؛ والفيديو الأصلي الأطول محفوظ في <code>04_Video/original_video_v2/</code></td></tr>
 <tr><td style='direction:ltr'>05_Report_and_Deck/</td><td>التقرير العلمي PDF + العرض التقديمي PPTX/PDF</td></tr>
 <tr><td style='direction:ltr'>06_Arabic/</td><td>شرح المشروع بالعربية + أسئلة الحكام بالعربية والإنجليزية (MD وPDF)</td></tr>
-<tr><td style='direction:ltr'>07_Application/DoseBlind-AI/</td><td>المشروع الكامل الجاهز لـGitHub والتشغيل والنشر</td></tr>
+<tr><td style='direction:ltr'>07_Application/DoseBlind-AI/</td><td>المستودع المستقل الكامل (مع سجل git) الجاهز لـGitHub ولـStreamlit Community Cloud</td></tr>
+<tr><td style='direction:ltr'>DoseBlind-AI.bundle</td><td>نسخة git كاملة من المستودع في ملف واحد (يمكن استنساخها بـ git clone)</td></tr>
+<tr><td style='direction:ltr'>GIT_HISTORY.txt</td><td>سجل التعديلات: يثبت أن البروتوكول سُجّل قبل النتائج التأكيدية</td></tr>
 <tr><td style='direction:ltr'>DoseBlind_AI_Devpost_Submission.zip</td><td>ملف المعلومات الإضافية للتسليم ({sizes['devpost']:.1f} ميغابايت، أقل من 35)</td></tr>
 <tr><td style='direction:ltr'>DoseBlind_AI_Complete_Project.zip</td><td>أرشيف المشروع الكامل مع الفيديو والوسائط</td></tr></table>
 
@@ -122,14 +131,19 @@ def start_here(sizes, gallery):
 <div class='f'>أضف هذه الوسوم واحدًا تلو الآخر في خانة Built with (كلها مستخدمة فعليًا). الملف: <code>01_Devpost_Text/Built_With.txt</code></div>{box(built)}
 
 <h2>5) Try It Out Links — روابط التجربة</h2>
-<div class='warn'>لا يوجد حاليًا رابط عام موثّق. لم نخترع أي رابط. <b>تحتاج هذه الخطوة تسجيل دخولك أنت.</b></div>
-<p><b>أ) رابط GitHub (موصى به، 5 دقائق):</b></p>
-<ol><li>ادخل github.com ← New repository ← الاسم: <code>DoseBlind-AI</code> ← Public (إذا كنت موافقًا على النشر العام) ← Create.</li>
-<li>اختر "uploading an existing file" واسحب <b>محتويات</b> المجلد <code>07_Application/DoseBlind-AI/</code> (أو فك ضغط <code>DoseBlind_AI_Complete_Project.zip</code>). إذا كان الرفع عبر المتصفح ثقيلًا: من الطرفية داخل المجلد نفّذ:</li></ol>
-{box('git init && git add . && git commit -m "DoseBlind AI" && git branch -M main\ngit remote add origin https://github.com/<YOUR-USERNAME>/DoseBlind-AI.git\ngit push -u origin main')}
-<p>ثم الصق في Devpost الرابط: <code>https://github.com/&lt;YOUR-USERNAME&gt;/DoseBlind-AI</code> (بعد التأكد أنه يفتح).</p>
-<p><b>ب) رابط تطبيق مباشر (اختياري، مجاني):</b> بعد رفع GitHub ادخل <code>share.streamlit.io</code> ← سجّل بحساب GitHub ← New app ← اختر المستودع، الفرع <code>main</code>، الملف الرئيسي <code>app/streamlit_app.py</code> ← Advanced settings: Python 3.13 ← Deploy. انتظر حتى يعمل، افتحه وجرّبه، ثم الصق رابطه.</p>
-<p><b>ج) تشغيل محلي (للحكام أو لك):</b> Windows: انقر مرتين على <code>run_app.bat</code>. Mac/Linux: <code>./run_app.sh</code>. يتطلب Python 3.10 أو أحدث.</p>
+<div class='warn'>لا يوجد حاليًا أي رابط عام، ولم نخترع أي رابط. هذه الخطوة تحتاج تسجيل دخولك أنت، وقرارك بشأن النشر.</div>
+<p><b>أ) مستودع GitHub مستقل باسم DoseBlind-AI:</b> المشروع أصبح مستودع git مستقلًا تمامًا، منفصلًا عن مستودع ALARAD، وفيه سجل التعديلات الذي يُثبت أن البروتوكول سُجِّل قبل البيانات التأكيدية.</p>
+<ol><li>أنشئ على github.com مستودعًا جديدًا فارغًا باسم <code>DoseBlind-AI</code>. اختر Private أو Public حسب رغبتك، ولا تضف README.</li>
+<li>من الطرفية داخل المجلد <code>07_Application/DoseBlind-AI/</code> نفّذ:</li></ol>
+{box('git remote add origin https://github.com/<YOUR-USERNAME>/DoseBlind-AI.git' + chr(10) + 'git push -u origin main')}
+<p>بديل: <code>git clone DoseBlind-AI.bundle DoseBlind-AI</code> ثم الأمرين السابقين.</p>
+<p>الصق في Devpost رابط المستودع بعد التأكد أنه يفتح. إذا أبقيته Private فلن يستطيع الحكام فتحه.</p>
+<p><b>ب) تطبيق مباشر على Streamlit Community Cloud (مجاني):</b> الخطوات بالتفصيل في <code>DEPLOYMENT.md</code>:</p>
+<ol><li>ادخل <code>share.streamlit.io</code> وسجّل بحساب GitHub.</li>
+<li>اضغط Create app، ثم اختر المستودع والفرع <code>main</code> والملف الرئيسي <code>app/streamlit_app.py</code>.</li>
+<li>من Advanced settings اختر Python 3.13، ثم اضغط Deploy.</li></ol>
+<p>لا يحتاج التطبيق أي أسرار أو مفاتيح. جُرِّب مسار النشر محليًا: استنساخ نظيف، ثم بيئة جديدة، ثم تشغيل كل الصفحات والأزرار بنجاح. أما النشر الفعلي فلم يتم، لأنه يحتاج حسابك ويجعل التطبيق متاحًا على الإنترنت.</p>
+<p><b>ج) تشغيل محلي:</b> في Windows انقر مرتين على <code>run_app.bat</code>، وفي Mac/Linux نفّذ <code>./run_app.sh</code>. يتطلب Python 3.10 أو أحدث.</p>
 
 <h2>6) Project Thumbnail — الصورة المصغرة</h2>
 <div class='f'>ارفع: <code>02_Thumbnail/doseblind_thumbnail_1500x1000.png</code> — المقاس 1500×1000 (نسبة 3:2)، PNG، الحجم {sizes['thumb']:.0f} كيلوبايت.</div>
@@ -139,34 +153,49 @@ def start_here(sizes, gallery):
 <table><tr><th>الملف</th><th>الوصف (Caption)</th></tr>{grows}</table>
 
 <h2>8) Video Demo — فيديو العرض</h2>
-<div class='f'>Devpost يطلب <b>رابط</b> YouTube أو Vimeo (لا يقبل رفع الملف مباشرة عادة).</div>
-<ol><li>ارفع <code>04_Video/DoseBlind_AI_Demo.mp4</code> (1920×1080، مدته دقيقتان و28 ثانية، {sizes['video']:.1f} ميغابايت) إلى YouTube واختر Public أو Unlisted.</li>
-<li>(اختياري) أضف الترجمة من <code>04_Video/DoseBlind_AI_Demo_subtitles.srt</code>.</li>
-<li>الفيديو مركّب من لقطات حقيقية للتطبيق ونتائج حقيقية، والنص مكتوب على الشاشة <b>بدون صوت</b>. يُفضَّل أن تسجّل صوتك وأنت تقرأ <code>04_Video/Demo_Video_Script.md</code>.</li>
+<div class='f'>يطلب Devpost <b>رابط</b> فيديو على YouTube أو Vimeo.</div>
+<ol><li>ارفع <code>04_Video/DoseBlind_AI_Demo_Short.mp4</code> إلى YouTube، واختر Public أو Unlisted. مواصفاته: 1920×1080، مدته {sizes['video_s']:.0f} ثانية (أقل من دقيقتين)، حجمه {sizes['video']:.1f} ميغابايت، وفيه تعليق صوتي إنجليزي وترجمة مدمجة.</li>
+<li>(اختياري) أضف ملف الترجمة <code>04_Video/DoseBlind_AI_Demo_Short_subtitles.srt</code>.</li>
 <li>الصق رابط الفيديو في خانة Video demo link.</li></ol>
-<p class='warn'>تحقق من حد مدة الفيديو في قواعد الهاكاثون. فعالية أخرى للجهة نفسها طلبت 1–2 دقيقة. إذا كان الحد دقيقتين، احذف مشهدًا أو مشهدين (مثل صفحة AI Analysis وبطاقة النهاية) أو سجّل نسخة أقصر.</p>
+<div class='warn'><b>عن التعليق الصوتي:</b> هو صوت اصطناعي مولَّد محليًا بمحرك Piper، بصوت LibriTTS المرخص CC BY 4.0. تأكدنا آليًا أن الصوت موجود وغير صامت، لكن <b>لم يستمع إليه إنسان</b>. <b>استمع إليه كاملًا قبل الرفع.</b> يمكنك بدلًا منه تسجيل صوتك بقراءة <code>04_Video/Demo_Video_Script.md</code>.<br>
+الفيديو الأصلي الأطول (148 ثانية، بدون صوت) محفوظ دون تعديل في <code>04_Video/original_video_v2/</code>. أرقامه من مجموعة التطوير غير المستقلة، فلا ترفعه كفيديو رئيسي.</div>
 
 <h2>9) Additional Information File — ملف المعلومات الإضافية</h2>
 <div class='f'>إذا وُجدت خانة رفع ملف: ارفع <code>DoseBlind_AI_Devpost_Submission.zip</code> ({sizes['devpost']:.1f} ميغابايت). يحتوي الكود المصدري، النموذج المدرَّب، كود التدريب، النتائج، التوثيق، التقرير العلمي، والشرح العربي. إذا كانت الخانة تقبل PDF فقط ارفع <code>05_Report_and_Deck/DoseBlind_AI_Technical_Report.pdf</code>.</div>
 
 <h2>10) Final Submission Checklist — قائمة التحقق النهائية</h2>
 <table><tr><th>البند</th><th>الحالة</th></tr>
-<tr><td>التطبيق يعمل ومختبَر (43 اختبارًا ناجحًا + تثبيت نظيف)</td><td>✅ جاهز</td></tr>
+<tr><td>التطبيق يعمل ومختبَر: 45 اختبارًا ناجحًا، وتثبيت نظيف، ومحاكاة نشر Streamlit Cloud</td><td>✅ جاهز</td></tr>
+<tr><td>التقييم التأكيدي المسجل مسبقًا وتصحيح الإحصاء والصياغة</td><td>✅ جاهز</td></tr>
 <tr><td>النموذج المدرَّب + كود التدريب + النتائج الحقيقية</td><td>✅ جاهز</td></tr>
-<tr><td>التقرير العلمي PDF + العرض PPTX + الفيديو MP4 + الصور</td><td>✅ جاهز</td></tr>
+<tr><td>التقرير العلمي PDF والعرض PPTX والفيديو القصير MP4 والصور</td><td>✅ جاهز</td></tr>
+<tr><td>الاستماع إلى التعليق الصوتي الاصطناعي قبل الرفع</td><td>⬜ عليك</td></tr>
 <tr><td>ملف ZIP أقل من 35 ميغابايت</td><td>✅ {sizes['devpost']:.1f} ميغابايت</td></tr>
 <tr><td>قراءة القواعد الرسمية والتأكد من الأهلية والموعد</td><td>⬜ عليك</td></tr>
 <tr><td>رفع الفيديو على YouTube ولصق الرابط</td><td>⬜ عليك</td></tr>
-<tr><td>إنشاء مستودع GitHub ولصق الرابط (ونشر Streamlit اختياريًا)</td><td>⬜ عليك</td></tr>
+<tr><td>إنشاء مستودع GitHub مستقل باسم DoseBlind-AI ولصق الرابط، ونشر Streamlit اختياريًا</td><td>⬜ عليك</td></tr>
 <tr><td>تعبئة الخانات 1–9 أعلاه، إضافة أعضاء الفريق، الضغط على Submit قبل الموعد</td><td>⬜ عليك</td></tr>
 <tr><td>التدرب على العرض وأسئلة الحكام (<code>06_Arabic/</code>)</td><td>⬜ عليك</td></tr></table>
 
 <h2>ما يجب أن تقوله بصدق</h2>
-<p>في محاكاة على 600 سيناريو اختبار مستقل: الحساسية 0.813 بقياس واحد، و0.900 مع إزاحة نصف المسافة، و0.908 مع توجيه الذكاء الاصطناعي. الفرق مع إزاحة نصف المسافة <b>غير دال إحصائيًا</b>، والتفوق على الإزاحة العشوائية دال. لا تدّعِ الأسبقية العالمية ولا الفعالية السريرية ولا براءة الاختراع.</p>
+<ul><li><b>النتيجة الرئيسية</b> من مجموعة التحقق التأكيدية المستقلة المسجلة مسبقًا (600 سيناريو): الحساسية 0.830 بقياس واحد، و0.907 مع إزاحة نصف المسافة، و0.906 مع توجيه الذكاء الاصطناعي.</li>
+<li><b>الذكاء الاصطناعي لم يكن أفضل من الإزاحة القياسية</b>: الفرق −0.001 (من −0.012 إلى +0.010). لم يثبت وجود فرق دال إحصائيًا، وعدم الدلالة وحده لا يعني التكافؤ.</li>
+<li>كان الذكاء الاصطناعي غير حاسم في 586 من 600 سيناريو.</li>
+<li>التفوق السابق على الإزاحة العشوائية جاء من مجموعة غير مستقلة ولم يتكرر.</li>
+<li>لا تقل "مقارب على الأقل" ولا "متفوق". ولا تدّعِ الأسبقية العالمية ولا الفعالية السريرية ولا براءة الاختراع.</li></ul>
 </body></html>"""
 
 
+def docs():
+    with sync_playwright() as pw:
+        md_pdf(pw, SUB / "Arabic_Project_Explanation.md", SUB / "Arabic_Project_Explanation.pdf", "شرح المشروع")
+        md_pdf(pw, SUB / "Judges_QA_Bilingual.md", SUB / "Judges_QA_Bilingual.pdf", "Judges Q&A")
+    print("Arabic PDFs regenerated in submission/ (commit them, then run without --docs)")
+
+
 def main():
+    if subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout.strip():
+        sys.exit("Working tree not clean: commit first so the bundle and the copies match.")
     if FINAL.exists():
         shutil.rmtree(FINAL)
     d = {k: FINAL / k for k in ["01_Devpost_Text", "02_Thumbnail", "03_Gallery", "04_Video", "05_Report_and_Deck", "06_Arabic", "07_Application"]}
@@ -180,16 +209,19 @@ def main():
     gallery = sorted(p.name for p in (ROOT / "media/gallery").glob("*.png"))
     for g in gallery:
         shutil.copy(ROOT / "media/gallery" / g, d["03_Gallery"])
-    for f in ["DoseBlind_AI_Demo.mp4", "DoseBlind_AI_Demo_subtitles.srt", "Demo_Video_Script.md", "Demo_Storyboard.md"]:
+    for f in ["DoseBlind_AI_Demo_Short.mp4", "DoseBlind_AI_Demo_Short_subtitles.srt", "Demo_Video_Script.md", "Demo_Storyboard.md"]:
         shutil.copy(SUB / f, d["04_Video"])
+    shutil.copytree(SUB / "original_video_v2", d["04_Video"] / "original_video_v2")
     for f in ["DoseBlind_AI_Technical_Report.pdf", "DoseBlind_AI_Pitch_Deck.pptx", "DoseBlind_AI_Pitch_Deck.pdf"]:
         shutil.copy(SUB / f, d["05_Report_and_Deck"])
     for f in ["Arabic_Project_Explanation.md", "Judges_QA_Bilingual.md"]:
         shutil.copy(SUB / f, d["06_Arabic"])
 
+    gitlog = FINAL / "GIT_HISTORY.txt"
+    gitlog.write_text("git log of the independent DoseBlind-AI repository (shows that docs/Confirmatory_Protocol.md was\n"
+                      "committed before the confirmatory results)\n\n" +
+                      subprocess.run(["git", "log", "--date=iso", "--stat"], cwd=ROOT, capture_output=True, text=True).stdout)
     with sync_playwright() as pw:
-        md_pdf(pw, SUB / "Arabic_Project_Explanation.md", SUB / "Arabic_Project_Explanation.pdf", "شرح المشروع")
-        md_pdf(pw, SUB / "Judges_QA_Bilingual.md", SUB / "Judges_QA_Bilingual.pdf", "Judges Q&A")
         shutil.copy(SUB / "Arabic_Project_Explanation.pdf", d["06_Arabic"])
         shutil.copy(SUB / "Judges_QA_Bilingual.pdf", d["06_Arabic"])
 
@@ -201,22 +233,28 @@ def main():
                  "submission/DoseBlind_AI_Technical_Report.pdf", "submission/Devpost_Project_Story.md",
                  "submission/Devpost_Elevator_Pitch.txt", "submission/Built_With.txt", "submission/Submission_Checklist.md",
                  "submission/Arabic_Project_Explanation.md", "submission/Judges_QA_Bilingual.md",
-                 "submission/Demo_Video_Script.md", "submission/Demo_Storyboard.md", "submission/DoseBlind_AI_Demo_subtitles.srt"]
+                 "submission/Demo_Video_Script.md", "submission/Demo_Storyboard.md",
+                 "submission/DoseBlind_AI_Demo_Short_subtitles.srt", "submission/original_video_v2/README.md", "DEPLOYMENT.md"]
         zp = SUB / "DoseBlind_AI_Submission.zip"
-        mb = zipdir(zp, items, ROOT)
+        mb = zipdir(zp, items, ROOT, extra=[(gitlog, "GIT_HISTORY.txt")])
         assert mb < 35, mb
         shutil.copy(zp, FINAL / "DoseBlind_AI_Devpost_Submission.zip")
         sizes = {"devpost": mb, "thumb": (d["02_Thumbnail"] / "doseblind_thumbnail_1500x1000.png").stat().st_size / 1024,
-                 "video": (SUB / "DoseBlind_AI_Demo.mp4").stat().st_size / 1e6}
+                 "video": (SUB / "DoseBlind_AI_Demo_Short.mp4").stat().st_size / 1e6,
+                 "video_s": float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
+                                                  "csv=p=0", str(SUB / "DoseBlind_AI_Demo_Short.mp4")],
+                                                 capture_output=True, text=True).stdout)}
         pdf(pw, start_here(sizes, gallery), FINAL / "START_HERE.pdf")
-    shutil.copy(FINAL / "START_HERE.pdf", SUB / "START_HERE.pdf")
 
-    # application copy (GitHub-ready) and complete archive
-    shutil.copytree(ROOT, d["07_Application"] / "DoseBlind-AI",
-                    ignore=shutil.ignore_patterns(".venv", "__pycache__", ".pytest_cache", "video_frames", "*.zip"))
-    full = zipdir(FINAL / "DoseBlind_AI_Complete_Project.zip", [p.name for p in ROOT.iterdir()], ROOT)
+    # independent git repository: bundle + working copy with history (GitHub / Streamlit Cloud ready)
+    bundle = FINAL / "DoseBlind-AI.bundle"
+    subprocess.run(["git", "bundle", "create", str(bundle), "--all"], cwd=ROOT, check=True, capture_output=True)
+    subprocess.run(["git", "clone", "-q", str(bundle), str(d["07_Application"] / "DoseBlind-AI")], check=True)
+    subprocess.run(["git", "remote", "remove", "origin"], cwd=d["07_Application"] / "DoseBlind-AI", check=True)
+    full = zipdir(FINAL / "DoseBlind_AI_Complete_Project.zip", [p.name for p in ROOT.iterdir()], ROOT,
+                  extra=[(gitlog, "GIT_HISTORY.txt"), (bundle, "DoseBlind-AI.bundle")])
     print(f"Devpost ZIP {sizes['devpost']:.1f} MB | complete ZIP {full:.1f} MB")
 
 
 if __name__ == "__main__":
-    main()
+    docs() if "--docs" in sys.argv else main()

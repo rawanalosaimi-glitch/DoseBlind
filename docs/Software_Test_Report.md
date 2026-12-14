@@ -1,10 +1,20 @@
 # Software Test Report
 
 **Command:** `python -m pytest -rA` · **Environment:** Python 3.13.18, Linux, packages as in `requirements.txt`
-**Result (2026-12-14): 43 passed, 0 failed.** Raw output: `results/test_output.txt`.
+**Result (2026-12-14, final correction pass): 45 passed, 0 failed.** Raw output: `results/test_output.txt`. (The first pass had 43 tests.)
 
 **Clean-install check:** project copied without media to an empty folder → `python3 -m venv .venv` →
-`pip install -r requirements.txt` → `pytest` (**43 passed**) → `python -m experiments.run_experiments --n-test 30 --n-stress 10` (completed).
+`pip install -r requirements.txt` → `pytest` (**43 passed**, first pass) → `python -m experiments.run_experiments --n-test 30 --n-stress 10` (completed).
+
+**Deployment check (final pass, simulating Streamlit Community Cloud):**
+1. `git clone` of the `DoseBlind-AI` repository into an empty folder.
+2. New Python 3.13.18 venv, then `pip install -r requirements.txt`.
+3. `pytest` → **45 passed**.
+4. `streamlit run app/streamlit_app.py` from the clone root, then `scripts/deploy_smoke_test.py`. All 6 pages and all
+   6 workflow buttons rendered without a Streamlit exception, the health endpoint returned `ok`, and the script printed
+   **DEPLOY SMOKE TEST PASSED**.
+
+An actual cloud deployment was not performed.
 
 **Live app check:** the Streamlit server was started and driven by Playwright/Chromium through all six pages and all
 workflow buttons (`scripts/capture_app.py`); the 14 screenshots in `media/screenshots/` are the output of that run.
@@ -21,6 +31,8 @@ workflow buttons (`scripts/capture_app.py`); the 14 screenshots in `media/screen
 | Detection logic | `test_large_deviation_on_detector_is_detected` |
 | Input validation / extreme values | `test_input_validation[*]`, `test_invalid_field_type`, `test_extreme_parameters_run[*]` |
 | Data leakage / ground-truth isolation | `test_ground_truth_isolation_features_and_recommendation`, `test_ai_package_never_reads_truth`, `test_observation_has_no_truth_fields`, `test_disjoint_splits` |
+| Cluster-aware statistics (clustered McNemar, sign-flip) | `test_cluster_tests_known_values` (hand-checked example) |
+| Gated policy | `test_ai_gated_falls_back_to_half_shift` |
 | Model training / inference / ranking | `test_model_training_smoke`, `test_model_inference_and_ranking`, `test_feature_shape_and_finite`, `test_coverage_kernel_bounds`, `test_baseline_recommendation_in_candidate_set[*]`, `test_fixed_half_shift_value` |
 | Results integrity, equal budget | `test_results_files_consistent`, `test_equal_budget` |
 | App workflow (all buttons, all pages) | `test_streamlit_app_smoke` (Streamlit AppTest, headless) |
@@ -35,48 +47,56 @@ workflow buttons (`scripts/capture_app.py`); the 14 screenshots in `media/screen
 
 ## Per-test results
 ```
-PASSED tests/test_ai.py::test_feature_shape_and_finite
-PASSED tests/test_ai.py::test_ground_truth_isolation_features_and_recommendation
-PASSED tests/test_ai.py::test_ai_package_never_reads_truth
-PASSED tests/test_ai.py::test_disjoint_splits
-PASSED tests/test_ai.py::test_coverage_kernel_bounds
-PASSED tests/test_ai.py::test_baseline_recommendation_in_candidate_set[random]
-PASSED tests/test_ai.py::test_baseline_recommendation_in_candidate_set[fixed_half]
-PASSED tests/test_ai.py::test_baseline_recommendation_in_candidate_set[heuristic_geom]
-PASSED tests/test_ai.py::test_baseline_recommendation_in_candidate_set[heuristic_resid]
-PASSED tests/test_ai.py::test_fixed_half_shift_value
-PASSED tests/test_ai.py::test_model_inference_and_ranking
-PASSED tests/test_ai.py::test_no_error_scenario_low_risk
-PASSED tests/test_ai.py::test_model_training_smoke
-PASSED tests/test_export_and_app.py::test_results_files_consistent
-PASSED tests/test_export_and_app.py::test_equal_budget
-PASSED tests/test_export_and_app.py::test_streamlit_app_smoke
-PASSED tests/test_export_and_app.py::test_export_zip_contents
-PASSED tests/test_simulation.py::test_reference_dose_normalised_and_finite[rectangular]
-PASSED tests/test_simulation.py::test_reference_dose_normalised_and_finite[circular]
-PASSED tests/test_simulation.py::test_reference_dose_normalised_and_finite[wedged]
-PASSED tests/test_simulation.py::test_reference_dose_normalised_and_finite[multi_region]
-PASSED tests/test_simulation.py::test_reference_dose_normalised_and_finite[high_gradient]
-PASSED tests/test_simulation.py::test_reproducibility_same_seed
-PASSED tests/test_simulation.py::test_different_seed_differs
-PASSED tests/test_simulation.py::test_grid_coordinates
-PASSED tests/test_simulation.py::test_detector_averaging_uniform_and_linear
-PASSED tests/test_simulation.py::test_detector_averaging_smooths_peak
-PASSED tests/test_simulation.py::test_array_translation_is_rigid
-PASSED tests/test_simulation.py::test_noise_statistics
-PASSED tests/test_simulation.py::test_no_error_noise_free_has_no_flags
-PASSED tests/test_simulation.py::test_large_deviation_on_detector_is_detected
-PASSED tests/test_simulation.py::test_input_validation[bad0]
-PASSED tests/test_simulation.py::test_input_validation[bad1]
-PASSED tests/test_simulation.py::test_input_validation[bad2]
-PASSED tests/test_simulation.py::test_input_validation[bad3]
-PASSED tests/test_simulation.py::test_input_validation[bad4]
-PASSED tests/test_simulation.py::test_invalid_field_type
-PASSED tests/test_simulation.py::test_extreme_parameters_run[2.0-0.1-0.0]
-PASSED tests/test_simulation.py::test_extreme_parameters_run[20.0-10.0-0.1]
-PASSED tests/test_simulation.py::test_extreme_parameters_run[5.0-5.0-0.0]
-PASSED tests/test_simulation.py::test_candidate_shifts_feasible
-PASSED tests/test_simulation.py::test_measurement_noise_identical_for_identical_shift
-PASSED tests/test_simulation.py::test_observation_has_no_truth_fields
-43 passed in 5.04s
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.15.1
+collecting ... collected 45 items
+
+tests/test_ai.py::test_feature_shape_and_finite PASSED                   [  2%]
+tests/test_ai.py::test_ground_truth_isolation_features_and_recommendation PASSED [  4%]
+tests/test_ai.py::test_ai_package_never_reads_truth PASSED               [  6%]
+tests/test_ai.py::test_disjoint_splits PASSED                            [  8%]
+tests/test_ai.py::test_coverage_kernel_bounds PASSED                     [ 11%]
+tests/test_ai.py::test_baseline_recommendation_in_candidate_set[random] PASSED [ 13%]
+tests/test_ai.py::test_baseline_recommendation_in_candidate_set[fixed_half] PASSED [ 15%]
+tests/test_ai.py::test_baseline_recommendation_in_candidate_set[heuristic_geom] PASSED [ 17%]
+tests/test_ai.py::test_baseline_recommendation_in_candidate_set[heuristic_resid] PASSED [ 20%]
+tests/test_ai.py::test_fixed_half_shift_value PASSED                     [ 22%]
+tests/test_ai.py::test_model_inference_and_ranking PASSED                [ 24%]
+tests/test_ai.py::test_no_error_scenario_low_risk PASSED                 [ 26%]
+tests/test_ai.py::test_model_training_smoke PASSED                       [ 28%]
+tests/test_ai.py::test_ai_gated_falls_back_to_half_shift PASSED          [ 31%]
+tests/test_ai.py::test_cluster_tests_known_values PASSED                 [ 33%]
+tests/test_export_and_app.py::test_results_files_consistent PASSED       [ 35%]
+tests/test_export_and_app.py::test_equal_budget PASSED                   [ 37%]
+tests/test_export_and_app.py::test_streamlit_app_smoke PASSED            [ 40%]
+tests/test_export_and_app.py::test_export_zip_contents PASSED            [ 42%]
+tests/test_simulation.py::test_reference_dose_normalised_and_finite[rectangular] PASSED [ 44%]
+tests/test_simulation.py::test_reference_dose_normalised_and_finite[circular] PASSED [ 46%]
+tests/test_simulation.py::test_reference_dose_normalised_and_finite[wedged] PASSED [ 48%]
+tests/test_simulation.py::test_reference_dose_normalised_and_finite[multi_region] PASSED [ 51%]
+tests/test_simulation.py::test_reference_dose_normalised_and_finite[high_gradient] PASSED [ 53%]
+tests/test_simulation.py::test_reproducibility_same_seed PASSED          [ 55%]
+tests/test_simulation.py::test_different_seed_differs PASSED             [ 57%]
+tests/test_simulation.py::test_grid_coordinates PASSED                   [ 60%]
+tests/test_simulation.py::test_detector_averaging_uniform_and_linear PASSED [ 62%]
+tests/test_simulation.py::test_detector_averaging_smooths_peak PASSED    [ 64%]
+tests/test_simulation.py::test_array_translation_is_rigid PASSED         [ 66%]
+tests/test_simulation.py::test_noise_statistics PASSED                   [ 68%]
+tests/test_simulation.py::test_no_error_noise_free_has_no_flags PASSED   [ 71%]
+tests/test_simulation.py::test_large_deviation_on_detector_is_detected PASSED [ 73%]
+tests/test_simulation.py::test_input_validation[bad0] PASSED             [ 75%]
+tests/test_simulation.py::test_input_validation[bad1] PASSED             [ 77%]
+tests/test_simulation.py::test_input_validation[bad2] PASSED             [ 80%]
+tests/test_simulation.py::test_input_validation[bad3] PASSED             [ 82%]
+tests/test_simulation.py::test_input_validation[bad4] PASSED             [ 84%]
+tests/test_simulation.py::test_invalid_field_type PASSED                 [ 86%]
+tests/test_simulation.py::test_extreme_parameters_run[2.0-0.1-0.0] PASSED [ 88%]
+tests/test_simulation.py::test_extreme_parameters_run[20.0-10.0-0.1] PASSED [ 91%]
+tests/test_simulation.py::test_extreme_parameters_run[5.0-5.0-0.0] PASSED [ 93%]
+tests/test_simulation.py::test_candidate_shifts_feasible PASSED          [ 95%]
+tests/test_simulation.py::test_measurement_noise_identical_for_identical_shift PASSED [ 97%]
+tests/test_simulation.py::test_observation_has_no_truth_fields PASSED    [100%]
+
+============================== 45 passed in 6.12s ==============================
 ```
