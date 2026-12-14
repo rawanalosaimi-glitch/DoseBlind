@@ -15,10 +15,10 @@ import numpy as np
 from simulation.core import Observation, candidate_shifts
 from .features import compute_features
 
-STRATEGIES = ["single", "random", "fixed_half", "heuristic_geom", "heuristic_resid", "ai"]
+STRATEGIES = ["single", "random", "fixed_half", "heuristic_geom", "heuristic_resid", "ai", "ai_gated"]
 LOW_EVIDENCE_P = 0.10      # max calibrated risk below this -> "low evidence"
-LOW_GAIN_RATIO = 1.05
-PRIOR_WEIGHT = 0.01        # weight of the geometric tie-breaker in the AI objective      # best/half-shift objective below this -> "not distinguishable"
+LOW_GAIN_RATIO = 1.05      # best/half-shift objective below this -> "not distinguishable"
+PRIOR_WEIGHT = 0.01        # weight of the geometric tie-breaker in the AI objective
 
 
 def coverage_kernel(obs: Observation, shifts: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
@@ -89,6 +89,15 @@ def recommend(obs: Observation, strategy: str, model=None,
     shifts = candidate_shifts(cfg)
     if strategy == "single":
         return Recommendation("single", None)
+    if strategy == "ai_gated":
+        # Conservative policy: follow the AI only when its status is "ok";
+        # otherwise fall back to the standard half-spacing shift.
+        rec = recommend(obs, "ai", model=model)
+        rec.strategy = "ai_gated"
+        if rec.status != "ok":
+            rec.shift = tuple(map(float, half_shift(obs, shifts)))
+            rec.message += " Gated policy: the standard half-spacing shift is used instead."
+        return rec
     if strategy == "random":
         rng = rng or np.random.default_rng(cfg.seed + 12345)
         return Recommendation("random", tuple(shifts[rng.integers(len(shifts))]), candidates=shifts)

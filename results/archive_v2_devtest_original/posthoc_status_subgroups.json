@@ -1,0 +1,86 @@
+{
+  "note": "Exploratory post-hoc analysis; subgroups are small; not used for any design decision.",
+  "metric": "rescue rate = fraction of deviations missed by the initial measurement that are detected after one supplementary measurement",
+  "test": {
+    "low_evidence": {
+      "n_scenarios": 197,
+      "n_deviations": 343,
+      "n_initially_missed": 26,
+      "rescue_rate": {
+        "random": 0.192,
+        "fixed_half": 0.269,
+        "heuristic_geom": 0.308,
+        "heuristic_resid": 0.308,
+        "ai": 0.346,
+        "oracle": 0.462
+      }
+    },
+    "not_distinguishable": {
+      "n_scenarios": 234,
+      "n_deviations": 494,
+      "n_initially_missed": 115,
+      "rescue_rate": {
+        "random": 0.357,
+        "fixed_half": 0.496,
+        "heuristic_geom": 0.452,
+        "heuristic_resid": 0.452,
+        "ai": 0.513,
+        "oracle": 0.652
+      }
+    },
+    "ok": {
+      "n_scenarios": 18,
+      "n_deviations": 41,
+      "n_initially_missed": 23,
+      "rescue_rate": {
+        "random": 0.435,
+        "fixed_half": 0.522,
+        "heuristic_geom": 0.522,
+        "heuristic_resid": 0.522,
+        "ai": 0.652,
+        "oracle": 0.783
+      }
+    }
+  },
+  "stress": {
+    "low_evidence": {
+      "n_scenarios": 67,
+      "n_deviations": 119,
+      "n_initially_missed": 41,
+      "rescue_rate": {
+        "random": 0.317,
+        "fixed_half": 0.829,
+        "heuristic_geom": 0.732,
+        "heuristic_resid": 0.756,
+        "ai": 0.805,
+        "oracle": 0.927
+      }
+    },
+    "not_distinguishable": {
+      "n_scenarios": 63,
+      "n_deviations": 133,
+      "n_initially_missed": 56,
+      "rescue_rate": {
+        "random": 0.518,
+        "fixed_half": 0.75,
+        "heuristic_geom": 0.661,
+        "heuristic_resid": 0.714,
+        "ai": 0.679,
+        "oracle": 0.839
+      }
+    },
+    "ok": {
+      "n_scenarios": 6,
+      "n_deviations": 14,
+      "n_initially_missed": 11,
+      "rescue_rate": {
+        "random": 0.273,
+        "fixed_half": 0.364,
+        "heuristic_geom": 0.364,
+        "heuristic_resid": 0.364,
+        "ai": 0.545,
+        "oracle": 0.727
+      }
+    }
+  }
+}

@@ -16,7 +16,8 @@ from simulation.core import (FIELD_TYPES, DetectorConfig, DeviationConfig, Obser
 from ai.features import compute_features
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SPLIT_OFFSETS = {"train": 0, "val": 1_000_000, "test": 2_000_000, "stress": 3_000_000}
+SPLIT_OFFSETS = {"train": 0, "val": 1_000_000, "test": 2_000_000, "stress": 3_000_000,
+                 "confirm": 6_000_000, "confirm_stress": 7_000_000}
 
 with open(os.path.join(ROOT, "configs", "experiment.json")) as fh:
     EXP = json.load(fh)

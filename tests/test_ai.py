@@ -62,7 +62,7 @@ def test_coverage_kernel_bounds():
     assert K.min() >= 0 and K.max() <= 1 and K.shape[1] == len(idx)
 
 
-@pytest.mark.parametrize("st", [s for s in STRATEGIES if s not in ("single", "ai")])
+@pytest.mark.parametrize("st", [s for s in STRATEGIES if s not in ("single", "ai", "ai_gated")])
 def test_baseline_recommendation_in_candidate_set(st):
     _, o = obs_for()
     c = candidate_shifts(o.plan.config)
@@ -114,3 +114,18 @@ def test_model_training_smoke(tmp_path):
     m = RiskModel(mem, None)
     p, sd = m.predict(F[:10])
     assert p.shape == (10,) and np.all((0 <= p) & (p <= 1))
+
+
+@pytest.mark.skipif(not MODEL.exists(), reason="trained model not present")
+def test_ai_gated_falls_back_to_half_shift():
+    import joblib
+    model = joblib.load(MODEL)
+    for seed in (21, 33, 40):
+        _, o = obs_for(seed=seed)
+        g = recommend(o, "ai_gated", model=model)
+        a = recommend(o, "ai", model=model)
+        assert g.status == a.status
+        if g.status == "ok":
+            assert g.shift == a.shift
+        else:
+            assert g.shift == recommend(o, "fixed_half").shift
