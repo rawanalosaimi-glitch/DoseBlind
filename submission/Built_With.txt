@@ -2,15 +2,14 @@ Python
 NumPy
 SciPy
 pandas
-scikit-learn
-joblib
+scikit-learn (archived V2 baseline only)
 Streamlit
 Plotly
 Matplotlib
 pytest
 Playwright (screenshots)
+Chromium (PDF rendering)
 FFmpeg (demo video)
+Piper TTS (demo narration)
 Pillow
 python-pptx
-Chromium (PDF rendering)
-Piper TTS (demo narration)

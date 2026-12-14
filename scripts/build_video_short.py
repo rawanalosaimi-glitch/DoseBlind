@@ -2,8 +2,8 @@
 
 Narration: synthetic English voice generated locally with Piper TTS (https://github.com/rhasspy/piper, MIT) using the
 "en-us-libritts-high" voice (trained on LibriTTS, CC BY 4.0). Captions are burned in, and an SRT file, a narration
-script and a storyboard are written from the same scene list. All numbers are read from results/summary_metrics.json
-(pre-registered confirmatory set).
+script and a storyboard are written from the same scene list. All numbers are read from results/v3/headline.json
+(pre-registered V3 confirmatory set).
 
 Usage: PIPER_MODEL=/path/en-us-libritts-high.onnx python scripts/build_video_short.py   (needs ffmpeg and piper-tts)
 """
@@ -21,10 +21,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 M = ROOT / "media"
 SUB = ROOT / "submission"
 WORK = ROOT / "media" / "video_frames_short"
-S = json.loads((ROOT / "results" / "summary_metrics.json").read_text())
-C, CS = S["confirm"]["strategies"], S["confirm_stress"]["strategies"]
-PC = S["confirm"]["paired_ai_vs"]
-CA = S["confirm"]["ai_status_analysis"]
+HL = json.loads((ROOT / "results" / "v3" / "headline.json").read_text())
+SN = HL["sens"]
 FB = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 FR = "/usr/share/fonts/opentype/inter/Inter-Regular.otf"
 W, H = 1920, 1080
@@ -55,55 +53,62 @@ def card(title, lines, out):
 
 
 def scenes():
-    d = PC["ai_minus_fixed_half"]["sensitivity_difference"]
+    P, S1, S3 = HL["primary"], HL["S1"], HL["S3"]
     meth = card("How we tested (fairly)", [
-        "• Same budget for every strategy: ONE extra measurement.",
-        "• Our first test set was re-used while fixing a failed first version → not independent.",
-        "• So: model frozen, protocol committed to git, then 600 + 200 NEW scenarios tested once.",
-        "• Scenario-level statistics (deviations in one scenario share one shift)."], WORK / "card_methods.png")
+        "• Thresholds chosen on 300 development plans, then frozen.",
+        "• Protocol and file hashes committed to git BEFORE the test data existed.",
+        f"• {HL['n_plans']} fresh synthetic plans, {HL['n_relevant']} physical errors, tested once.",
+        "• Baselines: standard half-spacing shift, always two shifts, a pitch rule, the V2 ML model."], WORK / "card_methods.png")
     end = card("Honest conclusion", [
-        f"• AI vs standard half-spacing shift: {d[0]:+.3f} (95% CI {d[1]:+.3f} to {d[2]:+.3f}) → not better.",
-        "• Synthetic 2-D simulation only. Not a medical device.",
-        "• Value: an open, reproducible test bed and an honest null result.",
-        "", "DoseBlind AI — Detect the unseen. Measure with confidence."], WORK / "card_end.png")
-    G, SH = M / "gallery", M / "screenshots"
-    single, half, ai = C["single"]["sensitivity"][0], C["fixed_half"]["sensitivity"][0], C["ai"]["sensitivity"][0]
+        f"• Predictions calibrated (ECE {S3['ece']:.3f}); {S1['saved_pct']:.0f}% fewer extra measurements than always-two.",
+        f"• Not better than the standard half shift (primary endpoint not met).",
+        "• Weaker on error shapes outside its library. Synthetic simulation only; not a medical device.",
+        "", "DoseBlind: Detect the unseen. Measure with confidence."], WORK / "card_end.png")
+    G = M / "gallery"
+    single, sl = SN["single"][0], HL["single_leaf"]["single"]
     return [
-        # (visual, caption, spoken text)
         (G / "01_title.png",
-         "DoseBlind AI: after a radiotherapy QA measurement, can AI choose where the next detector-array measurement goes?",
-         "This is DoseBlind AI. We asked one question. After a radiotherapy Q A measurement, can A I choose where the next "
-         "detector array measurement should go?"),
+         "DoseBlind: which delivery errors can your QA measurement not see?",
+         "This is DoseBlind. Before a radiotherapy plan is checked, it answers one question: which delivery errors can "
+         "this Q A measurement not see?"),
         (G / "02_problem.png",
-         f"Detectors see dose only where they are. One measurement caught {single*100:.0f}% of hidden hot and cold spots.",
-         f"Detector arrays only see dose where the detectors are. In our simulation, a single measurement caught "
-         f"{single*100:.0f} percent of the hidden hot and cold spots."),
-        (SH / "06_lab_recommendation.png",
-         "A trained model maps where a missed deviation may hide, using only plan, geometry and residuals, and ranks every array shift.",
-         "After the first measurement, a trained model estimates where a missed deviation may still hide. It uses only the "
-         "plan, the geometry and the residuals, and then ranks every possible shift of the array."),
-        (SH / "07_lab_comparison.png",
-         "Then one supplementary measurement is taken and strategies are compared with exactly the same budget.",
-         "Then one supplementary measurement is taken, and all strategies are compared with exactly the same budget."),
+         f"Detectors sit 5 to 10 mm apart; leaves are 5 mm wide. One measurement caught {single*100:.0f}% of simulated errors, "
+         f"{sl*100:.0f}% of single-leaf errors.",
+         f"Detector arrays sample dose every five to ten millimetres, but a leaf is only five millimetres wide. In our "
+         f"simulation, one measurement caught {single*100:.0f} percent of physical errors, and only {sl*100:.0f} percent of "
+         "single leaf errors. A pass does not say what was missed."),
+        (G / "03_solution.png",
+         "From the plan and detector geometry alone, it simulates every plausible leaf and jaw error and its detection probability.",
+         "DoseBlind uses only the plan and the detector description. It simulates every plausible leaf and jaw error, "
+         "applies detector averaging and noise, and computes the probability that each error would be flagged."),
+        (G / "04_app_blind_spots_single_measurement.png",
+         "The result is a Blind-Spot Certificate: the smallest detectable error at each leaf row. Red rows are blind spots.",
+         "The result is a blind spot certificate. For each leaf row it gives the smallest error the measurement can "
+         "reliably detect. Red rows are blind spots."),
+        (G / "05_app_recommended_policy.png",
+         "It then recommends zero, one or two shifted extra measurements, only where they are needed.",
+         "It then recommends zero, one or two shifted extra measurements, only where they are needed."),
+        (G / "06_app_injected_error_test.png",
+         "Test it: a 1 mm leaf error in the weakest row is missed by the standard shift and caught by two shifts.",
+         "You can test it. Here a one millimetre leaf error in the weakest row is missed by the standard shift, and "
+         "caught by the two shift pattern, as the certificate predicted."),
         (meth,
-         "Our first test set was not independent, so we froze the model, pre-registered a protocol and tested once on new data.",
-         "Our first test set had been reused while we fixed a failed first version, so it was not independent. We froze the "
-         "model, committed a written protocol, and tested once on six hundred new scenarios."),
-        (G / "08_results_sensitivity.png",
-         f"Any second measurement helped ({single:.2f} → ~{half:.2f}). AI {ai:.3f} vs half-spacing shift {half:.3f}: not better.",
-         f"Any second measurement helped. Sensitivity rose from {say(single, 2)} to about {say(half, 2)}. But the A I was not "
-         f"better than the standard half spacing shift: {say(ai)} versus {say(half)}."),
-        (G / "10_ai_inconclusive.png",
-         f"The AI was inconclusive in {CA['n_inconclusive']} of {CA['n_scenarios']} scenarios: honest, but rarely actionable.",
-         f"The A I was inconclusive in {CA['n_inconclusive']} of {CA['n_scenarios']} scenarios. It says so honestly, but it "
-         "rarely has useful evidence."),
-        (G / "09_results_paired.png",
-         "An earlier advantage over random shifts did not replicate on independent data.",
-         "An earlier advantage over random shifts did not replicate on the independent data. We report both results."),
+         "Thresholds frozen on development data; protocol committed before 1000 fresh plans were generated and tested once.",
+         "We froze all thresholds on development data, committed the protocol before the test data existed, and tested "
+         "once on one thousand fresh plans."),
+        (G / "09_results_calibration.png",
+         f"Predictions made before measuring were calibrated: ECE {S3['ece']:.3f}, AUC {S3['auc']:.3f}.",
+         "The predictions, made before any measurement, matched what really happened."),
+        (G / "08_results_tradeoff.png",
+         f"Same sensitivity as always taking two extra measurements, with {S1['saved_pct']:.0f}% fewer. Not better than the standard half shift.",
+         f"Used to allocate measurements, it matched always taking two extra measurements, with {S1['saved_pct']:.0f} "
+         "percent fewer. But it was not better than the standard half shift, so our primary endpoint was not met."),
+        (G / "10_results_robustness_negative.png",
+         "Negative result: on error shapes outside its library, certificate-based choices lost sensitivity.",
+         "And on error shapes outside its library, it did worse. We report that too."),
         (end,
-         "Simulation only, not a medical device. The standard shift is hard to beat. Detect the unseen. Measure with confidence.",
-         "This is a simulation study, not a medical device. Our honest conclusion: the simple standard shift is hard to beat. "
-         "DoseBlind A I. Detect the unseen. Measure with confidence."),
+         "Synthetic simulation only. Not a medical device. Detect the unseen. Measure with confidence.",
+         "This is a simulation study, not a medical device. DoseBlind. Detect the unseen. Measure with confidence."),
     ]
 
 
@@ -142,12 +147,12 @@ def main():
     WORK.mkdir(parents=True, exist_ok=True)
     sc = scenes()
     vlist, alist, srt, t = [], [], [], 0.0
-    script = ["# Demo Video Script — DoseBlind AI (short, narrated)", "",
-              "The MP4 (`submission/DoseBlind_AI_Demo_Short.mp4`) is composed from **real app screenshots** and **real "
+    script = ["# Demo Video Script — DoseBlind V3 (narrated)", "",
+              "The MP4 (`submission/DoseBlind_V3_Demo.mp4`) is composed from **real app screenshots** and **real "
               "result figures**, with burned-in captions and a **synthetic English narration** (Piper TTS, LibriTTS voice, "
               "CC BY 4.0). You may replace the narration with your own voice by reading the 'Narration' column.", "",
               "| # | Time | Visual (file) | Caption | Narration (spoken) |", "|---|---|---|---|---|"]
-    story = ["# Demo Storyboard — DoseBlind AI (short, narrated)", "", "Each scene uses an actual file in this repository.", ""]
+    story = ["# Demo Storyboard — DoseBlind V3 (narrated)", "", "Each scene uses an actual file in this repository.", ""]
     for i, (src, cap, spoken) in enumerate(sc):
         wav = WORK / f"a{i:02d}.wav"
         dur = tts(spoken, wav, model) + PAD
@@ -171,11 +176,11 @@ def main():
                         f"apad=pad_dur={PAD}", "-ar", "22050", "-ac", "1", str(pw)], check=True)
         padded.append(f"file '{pw.name}'")
     (WORK / "alist.txt").write_text("\n".join(padded) + "\n")
-    (SUB / "DoseBlind_AI_Demo_Short_subtitles.srt").write_text("\n".join(srt))
+    (SUB / "DoseBlind_V3_Demo_subtitles.srt").write_text("\n".join(srt))
     script += ["", f"Total length: {t:.0f} s."]
     (SUB / "Demo_Video_Script.md").write_text("\n".join(script) + "\n")
     (SUB / "Demo_Storyboard.md").write_text("\n".join(story))
-    out = SUB / "DoseBlind_AI_Demo_Short.mp4"
+    out = SUB / "DoseBlind_V3_Demo.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(WORK / "vlist.txt"),
                     "-f", "concat", "-safe", "0", "-i", str(WORK / "alist.txt"),
                     "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "22",

@@ -1,6 +1,6 @@
-"""Smoke-test a running DoseBlind AI server the way a deployed app is used.
+"""Smoke-test a running DoseBlind server the way a deployed app is used.
 
-Opens every page in headless Chromium and runs the Simulation Lab workflow. Fails if a Streamlit exception
+Opens every page in headless Chromium and runs the Blind-Spot Certificate workflow. Fails if a Streamlit exception
 box appears or a page does not render.
 
 Usage: python scripts/deploy_smoke_test.py [URL]   (default http://localhost:8501)
@@ -12,9 +12,9 @@ import urllib.request
 from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8501"
-PAGES = ["Overview", "Simulation Lab", "AI Analysis", "Performance & Validation", "Scientific Background", "About"]
-BUTTONS = ["Generate Scenario", "Run Initial Measurement", "Analyze Blind Spots", "Run AI Recommendation",
-           "Perform Supplementary Measurement", "Compare Results"]
+PAGES = ["Overview", "Blind-Spot Certificate", "V3 Validation", "V2 Lab (AI shift)", "V2 AI Analysis", "V2 Validation",
+         "Scientific Background", "About"]
+BUTTONS = ["Compute certificate", "Deliver, measure and compare"]
 
 
 def idle(p, ms=1500):
@@ -35,21 +35,21 @@ def main():
         b = pw.chromium.launch(executable_path=os.environ.get("CHROME_PATH") or None)
         p = b.new_page(viewport={"width": 1600, "height": 1000})
         p.goto(URL)
-        p.wait_for_selector("text=DoseBlind AI", timeout=120_000)
+        p.wait_for_selector("text=Detect the unseen", timeout=120_000)
         idle(p)
         for pg in PAGES:
             p.locator("[data-testid='stSidebar']").get_by_text(pg, exact=True).click()
             idle(p)
             no_exception(p, pg)
             print("page ok:", pg)
-        p.locator("[data-testid='stSidebar']").get_by_text("Simulation Lab", exact=True).click()
+        p.locator("[data-testid='stSidebar']").get_by_text("Blind-Spot Certificate", exact=True).click()
         idle(p)
         for btn in BUTTONS:
-            p.get_by_role("button", name=btn).click()
+            p.get_by_role("button", name=btn, exact=True).click()
             idle(p, 2000)
             no_exception(p, btn)
             print("button ok:", btn)
-        assert p.get_by_text("Combined measurement results").count() > 0 or p.get_by_text("Compar").count() > 0
+        assert p.get_by_text("Blind spots").count() > 0 or p.get_by_text("blind spot").count() > 0
         b.close()
     print("DEPLOY SMOKE TEST PASSED", URL)
 

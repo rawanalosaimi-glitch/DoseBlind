@@ -69,11 +69,14 @@ def fig_tradeoff(ph):
         v = s[k]; x = v["extra_measurements_per_plan"]; y, lo, hi = v["sensitivity"]
         mk = "D" if k.startswith("cert_alloc") else ("s" if k in ("fixed_half", "fixed_thirds") else "o")
         ax.errorbar(x, y, yerr=[[y - lo], [hi - y]], fmt=mk, color=c, ms=9 if mk == "D" else 7, capsize=3, zorder=3)
-        dx, dy = {"fixed_half": (-0.35, 0.004), "ai_v2": (0.05, -0.011), "heuristic_geom": (0.06, -0.006),
-                  "certificate": (0.06, 0.002), "random": (0.06, -0.004), "oracle": (0.06, 0.0),
-                  "cert_alloc_1": (-0.32, 0.009), "spacing_rule": (0.07, -0.01), "cert_alloc_2": (-0.05, 0.007),
-                  "fixed_thirds": (0.05, -0.012), "certificate_two": (0.05, 0.003), "single": (0.05, 0.0)}[k]
-        ax.annotate(NAMES[k].replace("\n", " "), (x + dx, y + dy), fontsize=8, color=c)
+        lab = {"single": ("Initial array only", (0.05, 0.0)), "fixed_half": ("+1 half-spacing (conventional)", (-0.62, -0.006)),
+               "cert_alloc_1": ("Certificate allocation T=0.80", (-0.66, 0.006)), "cert_alloc_2": ("Certificate allocation T=0.92", (-0.25, -0.012)),
+               "fixed_thirds": ("+2 thirds (always)", (0.05, -0.006)), "oracle": ("+1 oracle (not deployable)", (0.05, 0.0)),
+               "certificate_two": ("+2 certificate shifts", (0.05, 0.0))}.get(k)
+        if lab:
+            ax.annotate(lab[0], (x + lab[1][0], y + lab[1][1]), fontsize=8, color=c)
+        else:
+            ax.plot([], [], mk, color=c, label=NAMES[k].replace("\n", " ") + f": {y:.3f}")
     ax.annotate("", xy=(1.45, 0.9955), xytext=(2.0, 0.9955), arrowprops=dict(arrowstyle="->", color="#0891B2", lw=2))
     ax.text(1.5, 0.9975, "−27% supplementary deliveries,\nsame sensitivity (pre-registered S1)", fontsize=8.5, color="#0891B2")
     ax.set_xlabel("Supplementary measurements per plan (mean)"); ax.set_ylabel("Sensitivity for relevant physical errors")
@@ -151,3 +154,46 @@ if __name__ == "__main__":
     print("posthoc alloc_2 dominated by:", ph["cert_alloc_2"]["rules_at_least_as_good_and_cheap"])
     fig_tradeoff(ph); fig_calibration(); fig_by_type(); fig_robustness()
     print("figures written to", FIG)
+
+
+def fig_example_certificate():
+    """Illustrative certificate for the demo plan used in the app/video (not a representative sample)."""
+    from experiments.v3_run import fixed_patterns
+    from observability.certificate import compute_certificate
+    from simulation.core import DetectorConfig, DeviationConfig, Grid, ScenarioConfig, detector_positions, make_scenario
+    from simulation.physical import PlanGeometry
+    cfg = ScenarioConfig(field_type="rectangular", field_size=60.0, seed=11,
+                         detector=DetectorConfig(spacing=10.0, size=2.5, noise_rel=0.005), deviations=DeviationConfig(shape="physical"))
+    scn = make_scenario(cfg); g = Grid(); ref = scn.plan.reference
+    cert = compute_certificate(scn.plan); pats = fixed_patterns(cert.shifts, 10.0)
+    geo = PlanGeometry(ref, g)
+    cmap = {0.5: "#14B8A6", 1.0: "#22D3EE", 2.0: "#F59E0B", 3.0: "#F97316"}
+    fig, axs = plt.subplots(1, 3, figsize=(13.5, 4.8))
+    for ax, k, t in zip(axs, (0, 1, 2), ("Initial array only", "+ half-spacing shift (1 extra)", "+ one-third shifts (2 extra)")):
+        ix = [cert.index_of(x) for x in pats[k]]
+        ax.imshow(ref, extent=[-60, 60, -60, 60], origin="lower", cmap="Greys_r", vmin=0, vmax=110)
+        nb = 0
+        for r in cert.mde_table(ix):
+            if r["type"] != "leaf":
+                continue
+            yc, cx, _ = geo.bands[r["loc"]]
+            x0, x1 = (-60, cx) if r["side"] < 0 else (cx, 60)
+            c = cmap.get(r["mde95"], "#EF4444")
+            if r["mde95"] > 1.0:
+                nb += 1
+            ax.fill_between([x0, x1], yc - 2.5, yc + 2.5, color=c, alpha=0.55 if r["mde95"] > 1.0 else 0.18, lw=0)
+        for j, sh in enumerate([(0.0, 0.0)] + pats[k]):
+            P = detector_positions(cfg.detector, sh)
+            ax.plot(P[:, 0], P[:, 1], "s", mfc="none", mec=["#0EA5E9", "#F59E0B", "#A855F7"][j], ms=3.2, mew=0.9)
+        ax.set_xlim(-60, 60); ax.set_ylim(-60, 60); ax.set_xlabel("x (mm)")
+        ax.set_title(f"{t}\nblind spots (MDE95 > 1 mm): {cert.blind_spots(ix)}; library detection {100*cert.expected_detection(ix):.0f}%", fontsize=9)
+    axs[0].set_ylabel("y (mm)")
+    from matplotlib.patches import Patch
+    fig.legend(handles=[Patch(color=c, label=f"leaf row MDE95 {v:g} mm") for v, c in cmap.items()] +
+               [Patch(color="#EF4444", label="MDE95 > 3 mm")], loc="lower center", ncol=5, fontsize=8, frameon=False, bbox_to_anchor=(0.5, -0.01))
+    fig.suptitle("Illustrative Blind-Spot Certificate (demo plan: rectangular 60 mm field, 10 mm pitch, 2.5 mm detectors)", fontsize=10)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.92)); fig.savefig(os.path.join(FIG, "v3_fig5_example_certificate.png"), dpi=160); plt.close(fig)
+
+
+if __name__ == "__main__":
+    fig_example_certificate()

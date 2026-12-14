@@ -1,5 +1,35 @@
 # Software Test Report
 
+## V3 (current, 2026-12-14)
+**Command:** `python -m pytest -rA` · Python 3.13.18, Linux, packages as in `requirements.txt`.
+**Result: 58 passed, 0 failed.** Raw output: `results/test_output.txt`.
+
+New V3 tests (`tests/test_v3.py`, 12, plus `test_certificate_page_workflow`):
+| Area | Tests |
+|---|---|
+| Detector area averaging (exact pixel-overlap box kernel) | `test_box_kernel_normalised_and_width` |
+| Physical error model (leaf, leaf group, bank, jaw; at most one per plan; deterministic) | `test_physical_errors_deterministic_and_single`, `test_physical_error_types_present`, `test_leaf_map_zero_shift_is_zero` |
+| Physics check: a small edge shift equals gradient × displacement (first order) | `test_small_edge_shift_is_first_order_gradient_times_delta` |
+| Ground-truth isolation: the certificate receives only the plan description | `test_certificate_uses_plan_only` |
+| Certificate properties (monotone in error size; more measurements never lower predicted detection) | `test_detection_probability_monotone_in_magnitude`, `test_more_measurements_never_reduce_predicted_detection` |
+| Agreement of the predicted detection with the simulator on a large error | `test_predicted_detection_matches_simulator_on_large_error` |
+| Evaluation: mixed-sign error maps attributed correctly | `test_mixed_sign_map_attribution` |
+| Allocation policy returns 0–2 extra shifts | `test_allocation_policy_bounds` |
+| Development / confirmatory / robustness seed ranges disjoint | `test_v3_seed_ranges_disjoint` |
+| App: certificate page, compute + inject + compare buttons (Streamlit AppTest) | `test_certificate_page_workflow` |
+
+**Live app check (V3):**
+* `scripts/capture_app.py` drove the running app in headless Chromium through all 8 pages and the certificate workflow,
+  producing the 13 screenshots in `media/screenshots/`.
+* `scripts/deploy_smoke_test.py` opened all 8 pages and clicked *Compute certificate* and *Deliver, measure and compare*:
+  no Streamlit exception, health endpoint `ok`, **DEPLOY SMOKE TEST PASSED**.
+
+No actual cloud deployment was performed.
+
+---
+
+## V2 record (archived; kept unchanged below)
+
 **Command:** `python -m pytest -rA` · **Environment:** Python 3.13.18, Linux, packages as in `requirements.txt`
 **Result (2026-12-14, final correction pass): 45 passed, 0 failed.** Raw output: `results/test_output.txt`. (The first pass had 43 tests.)
 

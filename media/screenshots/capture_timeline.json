@@ -1,106 +1,82 @@
 [
  {
-  "t": 4.05,
+  "t": 4.98,
   "event": "screenshot 01_overview.png"
  },
  {
-  "t": 5.66,
-  "event": "screenshot 02_overview_status.png"
+  "t": 6.59,
+  "event": "screenshot 02_overview_results.png"
  },
  {
-  "t": 7.61,
-  "event": "page Simulation Lab"
+  "t": 8.54,
+  "event": "page Blind-Spot Certificate"
  },
  {
-  "t": 12.82,
-  "event": "controls set"
+  "t": 8.58,
+  "event": "click Compute certificate"
  },
  {
-  "t": 12.89,
-  "event": "screenshot 03_lab_controls.png"
+  "t": 12.39,
+  "event": "screenshot 03_certificate_summary.png"
  },
  {
-  "t": 12.92,
-  "event": "click Generate Scenario"
+  "t": 13.99,
+  "event": "screenshot 04_certificate_map_recommended.png"
  },
  {
-  "t": 15.29,
-  "event": "click Run Initial Measurement"
+  "t": 16.34,
+  "event": "screenshot 05_certificate_map_initial.png"
  },
  {
-  "t": 17.57,
-  "event": "screenshot 04_lab_initial_measurement.png"
+  "t": 19.53,
+  "event": "click Deliver, measure and compare"
  },
  {
-  "t": 17.62,
-  "event": "click Analyze Blind Spots"
+  "t": 23.33,
+  "event": "screenshot 06_certificate_injected_error.png"
  },
  {
-  "t": 21.45,
-  "event": "screenshot 05_lab_risk_map.png"
+  "t": 28.0,
+  "event": "screenshot 07_certificate_high_assurance.png"
  },
  {
-  "t": 21.48,
-  "event": "click Run AI Recommendation"
+  "t": 29.94,
+  "event": "page V3 Validation"
  },
  {
-  "t": 25.26,
-  "event": "screenshot 06_lab_recommendation.png"
+  "t": 30.0,
+  "event": "screenshot 08_v3_validation.png"
  },
  {
-  "t": 25.31,
-  "event": "click Perform Supplementary Measurement"
+  "t": 31.61,
+  "event": "screenshot 09_v3_paired_calibration.png"
  },
  {
-  "t": 27.56,
-  "event": "click Compare Results"
+  "t": 33.19,
+  "event": "screenshot 10_v3_tradeoff_figure.png"
  },
  {
-  "t": 31.32,
-  "event": "screenshot 07_lab_comparison.png"
+  "t": 35.15,
+  "event": "page V2 Validation"
  },
  {
-  "t": 35.83,
-  "event": "screenshot 08_lab_ground_truth.png"
+  "t": 36.74,
+  "event": "screenshot 11_v2_validation_archive.png"
  },
  {
-  "t": 37.85,
-  "event": "page AI Analysis"
- },
- {
-  "t": 37.91,
-  "event": "screenshot 09_ai_analysis.png"
- },
- {
-  "t": 39.48,
-  "event": "screenshot 10_ai_ranking.png"
- },
- {
-  "t": 41.45,
-  "event": "page Performance & Validation"
- },
- {
-  "t": 43.05,
-  "event": "screenshot 11_performance.png"
- },
- {
-  "t": 44.66,
-  "event": "screenshot 12_performance_table.png"
- },
- {
-  "t": 46.62,
+  "t": 38.7,
   "event": "page Scientific Background"
  },
  {
-  "t": 46.68,
-  "event": "screenshot 13_science.png"
+  "t": 38.77,
+  "event": "screenshot 12_science.png"
  },
  {
-  "t": 48.63,
+  "t": 40.72,
   "event": "page About"
  },
  {
-  "t": 48.71,
-  "event": "screenshot 14_about.png"
+  "t": 40.78,
+  "event": "screenshot 13_about.png"
  }
 ]

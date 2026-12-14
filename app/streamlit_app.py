@@ -1,4 +1,4 @@
-"""DoseBlind AI - interactive research prototype (Streamlit).
+"""DoseBlind - QA Blind-Spot Certificate: interactive research prototype (Streamlit).
 
 Run:  streamlit run app/streamlit_app.py
 """
@@ -27,7 +27,7 @@ from simulation.core import (FIELD_TYPES, DetectorConfig, DeviationConfig, Obser
                              ScenarioConfig, candidate_shifts, make_scenario, measure)
 from simulation.metrics import evaluate  # noqa: E402
 
-st.set_page_config(page_title="DoseBlind AI", page_icon=os.path.join(ROOT, "media", "logo", "doseblind_icon_64.png")
+st.set_page_config(page_title="DoseBlind", page_icon=os.path.join(ROOT, "media", "logo", "doseblind_icon_64.png")
                    if os.path.exists(os.path.join(ROOT, "media", "logo", "doseblind_icon_64.png")) else None,
                    layout="wide")
 
@@ -72,12 +72,14 @@ ss = st.session_state
 logo = os.path.join(ROOT, "media", "logo", "doseblind_logo_horizontal.png")
 if os.path.exists(logo):
     st.sidebar.image(logo, width="stretch")
-PAGES = ["Overview", "Simulation Lab", "AI Analysis", "Performance & Validation",
-         "Scientific Background", "About"]
+from app.v3_pages import page_certificate, page_v3_validation, load_v3  # noqa: E402
+
+PAGES = ["Overview", "Blind-Spot Certificate", "V3 Validation", "V2 Lab (AI shift)", "V2 AI Analysis",
+         "V2 Validation", "Scientific Background", "About"]
 page = st.sidebar.radio("Navigate", PAGES, key="page")
 st.sidebar.caption(DISCLAIMER)
 if MODEL is None:
-    st.sidebar.error("Trained model not found. Run: python -m experiments.train_model")
+    st.sidebar.warning("V2 model not found (needed only for the V2 archive pages). Run: python -m experiments.train_model")
 
 
 # ------------------------------------------------------------------ helpers
@@ -104,56 +106,59 @@ def stage():
 
 # ------------------------------------------------------------------ pages
 def page_overview():
-    st.markdown("""<div class="db-hero"><h1>DoseBlind AI</h1>
+    st.markdown("""<div class="db-hero"><h1>DoseBlind</h1>
     <p class="tag">Detect the unseen. Measure with confidence.</p>
-    <p style="color:#CBD5E1;margin-top:10px;">A simulation research prototype that tests whether AI can choose
-    where to place <b>one supplementary detector-array measurement</b> during radiotherapy QA, so that localised dose
-    deviations falling between detectors are more likely to be measured. <b>Pre-registered result: in this
-    simulation it was not better than the standard half-spacing shift.</b></p></div>""", unsafe_allow_html=True)
+    <p style="color:#CBD5E1;margin-top:10px;">A <b>Blind-Spot Certificate</b> for detector-array radiotherapy QA.
+    Before a plan is delivered, it computes which physically plausible <b>MLC-leaf and jaw errors</b> the planned
+    measurement could miss, how large each must be to be caught reliably (the <b>minimum detectable error</b>, per leaf
+    row), and how many supplementary shifted measurements this plan needs. Validated on independent, pre-registered
+    synthetic data, with every negative result reported.</p></div>""", unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
-    c1.markdown("""<div class="db-card"><h4>The problem</h4>Detector arrays sample a dose distribution at
-    discrete points (typically millimetres apart) and average over each detector's sensitive area. A small hot or cold
-    spot that falls between detectors can be under-sampled and pass QA unnoticed.</div>""", unsafe_allow_html=True)
-    c2.markdown("""<div class="db-card"><h4>Our approach</h4>After the initial measurement, a trained
-    gradient-boosted ensemble estimates where an out-of-tolerance deviation is still plausible, using only plan
-    information, geometry and measured residuals. A coverage optimiser then ranks every feasible whole-array
-    translation and recommends one.</div>""", unsafe_allow_html=True)
-    c3.markdown("""<div class="db-card"><h4>What it is not</h4>Not a treatment planning system, not a dose
-    reconstruction tool, not a medical device and not clinically validated. All results come from a transparent
-    2-D synthetic simulation and are reported with their limitations.</div>""", unsafe_allow_html=True)
-    st.subheader("Scientific workflow")
+    c1.markdown("""<div class="db-card"><h4>The problem</h4>A detector array samples dose only at points millimetres
+    apart. A 5 mm-wide leaf error can fall between detector rows, and a high gamma passing rate does not say <i>which</i>
+    errors this particular measurement could never have seen.</div>""", unsafe_allow_html=True)
+    c2.markdown("""<div class="db-card"><h4>What DoseBlind does</h4>It simulates every hypothesis in a physical error
+    library (each leaf row, bank and jaw; ±0.5–3 mm) through the detector's area averaging and noise model. It reports the
+    detection probability and MDE95 per location, flags blind spots (MDE95 &gt; 1 mm), and allocates 0, 1 or 2 supplementary
+    measurements per plan. This is a deterministic physics calculation: no machine learning.</div>""", unsafe_allow_html=True)
+    c3.markdown("""<div class="db-card"><h4>What it is not</h4>Not a treatment planning system, not a medical device,
+    not clinically validated and not a replacement for any mandatory QA. It adds information about the limits of a
+    measurement. All results come from a transparent 2-D synthetic simulation.</div>""", unsafe_allow_html=True)
+    P = load_v3("confirm_physical")
+    st.subheader("Independent, pre-registered results (1000 fresh synthetic plans)")
+    if P:
+        S, C = P["strategies"], P["calibration"]
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Certificate accuracy (AUC, predicting missed errors)", f"{C['pred_single']['auc']:.3f}",
+                  f"calibration error {C['pred_single']['ece']:.3f}", delta_color="off")
+        k2.metric("Sensitivity: always 2 extra measurements", f"{100*S['fixed_thirds']['sensitivity'][0]:.1f}%",
+                  "2.00 extra / plan", delta_color="off")
+        k3.metric("Sensitivity: certificate allocation (T=0.92)", f"{100*S['cert_alloc_2']['sensitivity'][0]:.1f}%",
+                  f"{S['cert_alloc_2']['extra_measurements_per_plan']:.2f} extra / plan", delta_color="off")
+        k4.metric("Supplementary deliveries saved", f"{100*(1-S['cert_alloc_2']['extra_measurements_per_plan']/2):.0f}%",
+                  "pre-registered secondary S1: met", delta_color="off")
+        d = P["paired"]["cert_alloc_1_minus_fixed_half"]
+        dd = d["difference"]
+        st.markdown(
+            '<div class="db-warn"><b>Honest limits.</b> The pre-registered <b>primary</b> endpoint was <b>not met</b>: '
+            'at about one extra measurement per plan, certificate allocation was not significantly better than the '
+            f'conventional half-spacing shift (Δ = {dd[0]:+.3f}, 95% CI {dd[1]:+.3f} to {dd[2]:+.3f}; '
+            f'p = {d["exact_mcnemar_p"]:.2f}). A simple rule based only on detector pitch, chosen after the fact, achieved '
+            'most of the measurement saving. For error shapes outside the certificate library (stripes), certificate-based '
+            'allocation lost sensitivity. The certificate is only as good as its error library.</div>',
+            unsafe_allow_html=True)
+        st.caption("Source: results/v3/*/summary.json, produced by experiments/v3_run.py under docs/V3_Confirmatory_Protocol.md.")
+    st.subheader("How it works")
     st.markdown("".join(f'<span class="db-step">{i+1}. {s}</span>' for i, s in enumerate([
-        "Reference (planned) dose", "Hidden delivered dose with synthetic deviations",
-        "Initial array measurement (area-averaged + noise)", "Residuals vs. expected readings",
-        "AI risk map from observable features", "Rank feasible array translations",
-        "One supplementary measurement", "Combined evaluation vs. baselines"])), unsafe_allow_html=True)
+        "Planned dose + detector geometry", "Physical error library (leaf rows, banks, jaws)",
+        "Area-averaged detector response", "Noise model → detection probability",
+        "MDE95 per leaf row → blind-spot certificate", "Allocate 0/1/2 supplementary shifts",
+        "Deliver & measure (simulated)", "Verify predictions on independent data"])), unsafe_allow_html=True)
     fig = os.path.join(ROOT, "media", "infographics", "workflow_diagram.png")
     if os.path.exists(fig):
         st.image(fig, width="stretch")
-    s = load_summary()
-    st.subheader("Project status")
-    if s and "confirm" in s:
-        S = s["confirm"]["strategies"]
-        a, f, h = S["ai"]["sensitivity"], S["fixed_half"]["sensitivity"], S["single"]["sensitivity"]
-        P = s["confirm"]["paired_ai_vs"]["ai_minus_fixed_half"]
-        A = s["confirm"]["ai_status_analysis"]
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Confirmatory scenarios (independent)", s["confirm"]["n_scenarios"])
-        k2.metric("Sensitivity, single measurement", f"{100*h[0]:.1f}%")
-        k3.metric("Sensitivity, + half-spacing shift", f"{100*f[0]:.1f}%")
-        k4.metric("Sensitivity, + AI-guided shift", f"{100*a[0]:.1f}%", f"{100*(a[0]-f[0]):+.1f} pts vs half-shift",
-                  delta_color="off")
-        st.markdown(
-            f'<div class="db-warn"><b>Honest result.</b> On the pre-registered confirmatory set, AI-guided selection '
-            f'was <b>not better</b> than the standard half-spacing shift: Δ = {P["sensitivity_difference"][0]:+.3f} '
-            f'(95% CI {P["sensitivity_difference"][1]:+.3f} to {P["sensitivity_difference"][2]:+.3f}; scenario-level '
-            f'p = {P["cluster_signflip_p"]:.2f}). No statistically significant difference was demonstrated; this alone '
-            f'does not establish equivalence. The AI was inconclusive in {A["n_inconclusive"]} of {A["n_scenarios"]} '
-            f'scenarios. Recommended default: the half-spacing shift.</div>', unsafe_allow_html=True)
-        st.caption("Computed by experiments/run_experiments.py on synthetic scenarios evaluated once under "
-                   "docs/Confirmatory_Protocol.md (details on the Performance page). Simulation evidence only.")
-    else:
-        st.info("Run `python -m experiments.run_experiments` to generate validation results.")
+    st.info("Version history: V1 (failed first ML experiment) and V2 (pre-registered null result for AI-guided shift "
+            "selection) are preserved and reachable through the V2 pages and results/. V3 was designed because of them.")
     st.markdown(f'<div class="db-warn">{DISCLAIMER}</div>', unsafe_allow_html=True)
 
 
@@ -179,7 +184,8 @@ def controls():
 
 
 def page_lab():
-    st.title("Interactive Simulation Lab")
+    st.title("V2 archive: Simulation Lab (AI-guided shift)")
+    st.caption("Archived V2 workflow, kept for transparency. The pre-registered V2 result was null: see V2 Validation.")
     st.caption("Dose in % of the reference maximum (D_ref,max); coordinates in mm at the measurement plane. " + DISCLAIMER)
     ctl = controls()
     b = st.columns(4) + st.columns(4)
@@ -308,7 +314,7 @@ def page_lab():
     if "compare" in ss:
         st.subheader("Retrospective comparison on this scenario (uses ground truth for scoring only)")
         st.dataframe(ss.compare, width="stretch", hide_index=True)
-        st.caption("One scenario is anecdotal; see Performance & Validation for the pre-registered confirmatory statistics.")
+        st.caption("One scenario is anecdotal; see V2 Validation for the pre-registered confirmatory statistics.")
 
 
 def export_bytes():
@@ -317,9 +323,9 @@ def export_bytes():
 
 
 def page_ai():
-    st.title("AI Analysis")
+    st.title("V2 archive: AI Analysis")
     if "blind" not in ss:
-        st.info("Go to **Simulation Lab** and run: Generate Scenario → Run Initial Measurement → Analyze Blind Spots "
+        st.info("Go to **V2 Lab (AI shift)** and run: Generate Scenario → Run Initial Measurement → Analyze Blind Spots "
                 "→ Run AI Recommendation.")
         return
     bl, scn = ss.blind, ss.scn
@@ -347,7 +353,7 @@ def page_ai():
             st.warning("Evidence is insufficient for a region-specific recommendation. DoseBlind AI reports this "
                        "instead of inventing certainty.")
     else:
-        c2.info("Press **Run AI Recommendation** in the Simulation Lab to rank candidate positions.")
+        c2.info("Press **Run AI Recommendation** in the V2 Lab to rank candidate positions.")
     st.subheader("Input features at the highest-risk points")
     F, idx = bl["F"], bl["idx"]
     top = np.argsort(-p)[:8]
@@ -375,7 +381,7 @@ def page_ai():
 
 
 def page_perf():
-    st.title("Performance & Validation")
+    st.title("V2 archive: Validation of AI-guided shift selection")
     s = load_summary()
     if not s:
         st.error("No results found. Run `python -m experiments.run_experiments`.")
@@ -460,9 +466,10 @@ def page_science():
 
 
 def page_about():
-    st.title("About DoseBlind AI")
+    st.title("About DoseBlind")
     st.markdown(open(os.path.join(ROOT, "docs", "app_about.md"), encoding="utf-8").read())
 
 
-{"Overview": page_overview, "Simulation Lab": page_lab, "AI Analysis": page_ai,
- "Performance & Validation": page_perf, "Scientific Background": page_science, "About": page_about}[page]()
+{"Overview": page_overview, "Blind-Spot Certificate": page_certificate, "V3 Validation": page_v3_validation,
+ "V2 Lab (AI shift)": page_lab, "V2 AI Analysis": page_ai, "V2 Validation": page_perf,
+ "Scientific Background": page_science, "About": page_about}[page]()

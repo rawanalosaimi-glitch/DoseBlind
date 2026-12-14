@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# DoseBlind AI one-click launcher (macOS/Linux). Requires Python 3.10+ (tested 3.13).
+# DoseBlind one-click launcher (macOS/Linux). Requires Python 3.10+ (tested 3.13).
 set -e
 cd "$(dirname "$0")"
 if [ ! -d .venv ]; then

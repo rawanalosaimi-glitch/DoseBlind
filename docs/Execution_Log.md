@@ -37,3 +37,26 @@
 
 AI-assisted development: all code and documents in this repository were produced in this session by an AI coding
 assistant (Claude) acting on the user's instructions, and verified through the automated tests and checks listed here.
+
+## V3 redesign (2026-12-14)
+28. Literature, patent and product search (PubMed, doi.org, web search). Patent databases, Google Scholar, AAPM/Wiley and
+    Devpost rules were not reachable (blocked by the network policy). PubMed was later rate-limited by a reCAPTCHA, which we
+    did not attempt to bypass. Recorded in `docs/V3_Prior_Art_Matrix.md`.
+29. Implemented the physical error model (`simulation/physical.py`), the mixed-sign attribution in `metrics.py`, and the
+    certificate (`observability/certificate.py`).
+30. Feasibility on v3_dev seeds (`results/v3/dev_feasibility`, produced by an earlier version of the runner that included a
+    weak "half + x" two-shift pattern and a greedy adaptive policy):
+    - one certificate shift ≈ half shift (rejected);
+    - certificate calibration excellent (kept).
+31. Checked the strongest fixed two-shift patterns on dev: the "thirds" pattern beat greedy certificate shifts, so
+    shift-optimisation was rejected and thirds became the baseline. Tested certificate-guided 0/1/2 allocation and the 27
+    pitch rules; selected T = 0.80 / 0.92 and the dev-best pitch rule.
+32. Final dev run with the frozen runner (`results/v3/dev`). Added 12 V3 tests.
+33. Committed `docs/V3_Confirmatory_Protocol.md` and `configs/v3_protocol.json` with SHA-256 hashes, **before** generating
+    any confirmatory scenario.
+34. Ran the confirmatory protocol once (1000 physical + 300 Gaussian + 300 stripe plans; about 4 min).
+    - Primary not met.
+    - S1 and S3 met; S2 not met.
+    - Stripe robustness significantly worse.
+    - No code, threshold or model change after viewing.
+35. Post hoc (labelled): the spacing-rule analysis; figures; app, docs and submission materials rebuilt for V3.

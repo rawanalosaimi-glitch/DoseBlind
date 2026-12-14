@@ -1,1 +1,1 @@
-Can AI choose where to take one extra radiotherapy QA measurement? We built and pre-registered a fair test on synthetic data. Honest answer: not better than the standard shift.
+DoseBlind computes, before delivery, which MLC and jaw errors a radiotherapy QA detector array cannot see, and whether a shifted extra measurement is needed. Simulation prototype.

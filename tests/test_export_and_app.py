@@ -40,7 +40,7 @@ def test_streamlit_app_smoke():
     at = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=120)
     at.run()
     assert not at.exception
-    at.sidebar.radio[0].set_value("Simulation Lab").run()
+    at.sidebar.radio[0].set_value("V2 Lab (AI shift)").run()
     labels = ["Generate Scenario", "Run Initial Measurement", "Analyze Blind Spots", "Run AI Recommendation",
               "Perform Supplementary Measurement", "Compare Results"]
     for lab in labels:
@@ -49,10 +49,10 @@ def test_streamlit_app_smoke():
         btn[0].click().run()
         assert not at.exception, (lab, at.exception)
     assert "compare" in at.session_state
-    for p in ["AI Analysis", "Performance & Validation", "Scientific Background", "About", "Overview"]:
+    for p in ["V2 AI Analysis", "V2 Validation", "Scientific Background", "About", "Overview", "V3 Validation", "Blind-Spot Certificate"]:
         at.sidebar.radio[0].set_value(p).run()
         assert not at.exception, p
-    at.sidebar.radio[0].set_value("Simulation Lab").run()
+    at.sidebar.radio[0].set_value("V2 Lab (AI shift)").run()
     [b for b in at.button if b.label == "Reset Scenario"][0].click().run()
     assert "scn" not in at.session_state
 
@@ -69,3 +69,22 @@ def test_export_zip_contents():
     meta = json.loads(z.read("scenario.json"))
     assert meta["config"]["seed"] == 2
     assert b"deviation" not in z.read("initial_measurement.csv")  # no ground truth exported
+
+
+def test_certificate_page_workflow():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=120)
+    at.run()
+    at.sidebar.radio[0].set_value("Blind-Spot Certificate").run()
+    [b for b in at.button if b.label == "Compute certificate"][0].click().run()
+    assert not at.exception, at.exception
+    assert "cert_key" in at.session_state
+    [b for b in at.button if b.label == "Deliver, measure and compare"][0].click().run()
+    assert not at.exception, at.exception
+    res, peak = at.session_state["inj"]
+    assert len(res) == 4 and peak > 0
+    for r in at.radio:
+        if r.label == "Dataset":
+            for opt in r.options:
+                r.set_value(opt).run()
+                assert not at.exception

@@ -38,3 +38,17 @@
 Not a medical device, not clinically validated, no regulatory submission, no ethics approval required or obtained
 (no human data). Any clinical use would require phantom validation, retrospective and prospective studies, a quality
 management system and regulatory assessment.
+
+## V3 (Blind-Spot Certificate): additional limitations
+1. **Library dependence.** The certificate certifies only the hypothesised error family: single leaves, banks and jaws as
+   edge shifts on a 5 mm leaf grid along x. On error shapes outside it (V2 Gaussian blobs and stripes), certificate-based
+   shift choices and allocation lost sensitivity compared with fixed geometric policies (`docs/V3_Validation_Report.md` §3).
+2. **Primary endpoint not met.** At about one supplementary measurement per plan, certificate allocation was not better
+   than the conventional half-spacing shift.
+3. **Simple rules are competitive.** A post hoc pitch-only rule achieved most of the S1 measurement saving.
+4. **Idealised physics.** 2-D planar synthetic fields; no transmission, tongue-and-groove, leaf-tip modelling, arcs or 3-D
+   dose. Independent Gaussian detector noise. Perfect array positioning for shifts.
+5. **Thresholds.** T = 0.80 / 0.92, the 1 mm blind-spot threshold and the −0.01 non-inferiority margin are design choices
+   made on development data or before testing. They are not clinical standards.
+6. **The prediction validation is in silico.** The certificate was validated against the same simulator family that defines
+   the errors. Validation against real measurements would be required.

@@ -1,5 +1,5 @@
 @echo off
-REM DoseBlind AI one-click launcher (Windows). Requires Python 3.10+ from python.org (tested 3.13).
+REM DoseBlind one-click launcher (Windows). Requires Python 3.10+ from python.org (tested 3.13).
 cd /d "%~dp0"
 if not exist .venv (
   py -3 -m venv .venv || python -m venv .venv

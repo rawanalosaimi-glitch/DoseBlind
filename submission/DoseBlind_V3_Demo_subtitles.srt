@@ -1,0 +1,43 @@
+1
+00:00:00,000 --> 00:00:08,339
+This is DoseBlind. Before a radiotherapy plan is checked, it answers one question: which delivery errors can this QA measurement not see?
+
+2
+00:00:08,339 --> 00:00:22,681
+Detector arrays sample dose every five to ten millimetres, but a leaf is only five millimetres wide. In our simulation, one measurement caught 90 percent of physical errors, and only 81 percent of single leaf errors. A pass does not say what was missed.
+
+3
+00:00:22,681 --> 00:00:34,260
+DoseBlind uses only the plan and the detector description. It simulates every plausible leaf and jaw error, applies detector averaging and noise, and computes the probability that each error would be flagged.
+
+4
+00:00:34,260 --> 00:00:42,320
+The result is a blind spot certificate. For each leaf row it gives the smallest error the measurement can reliably detect. Red rows are blind spots.
+
+5
+00:00:42,320 --> 00:00:47,339
+It then recommends zero, one or two shifted extra measurements, only where they are needed.
+
+6
+00:00:47,339 --> 00:00:56,271
+You can test it. Here a one millimetre leaf error in the weakest row is missed by the standard shift, and caught by the two shift pattern, as the certificate predicted.
+
+7
+00:00:56,271 --> 00:01:03,890
+We froze all thresholds on development data, committed the protocol before the test data existed, and tested once on one thousand fresh plans.
+
+8
+00:01:03,890 --> 00:01:07,841
+The predictions, made before any measurement, matched what really happened.
+
+9
+00:01:07,841 --> 00:01:17,992
+Used to allocate measurements, it matched always taking two extra measurements, with 27 percent fewer. But it was not better than the standard half shift, so our primary endpoint was not met.
+
+10
+00:01:17,992 --> 00:01:22,720
+And on error shapes outside its library, it did worse. We report that too.
+
+11
+00:01:22,720 --> 00:01:29,307
+This is a simulation study, not a medical device. DoseBlind. Detect the unseen. Measure with confidence.

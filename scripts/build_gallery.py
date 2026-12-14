@@ -54,25 +54,28 @@ def main():
     for f in OUT.glob("*"):
         f.unlink()
     S = M / "screenshots"
-    F = ROOT / "results" / "figures"
+    F = ROOT / "results" / "v3" / "figures"
+    shot = "Actual app screenshot"
     items = [
         ("copy", M / "thumbnail" / "doseblind_thumbnail_1500x1000.png", "01_title.png", None),
         ("copy", M / "infographics" / "infographic_problem.png", "02_problem.png", None),
         ("copy", M / "infographics" / "infographic_solution.png", "03_solution.png", None),
-        ("copy", S / "04_lab_initial_measurement.png", "04_app_initial_measurement.png", "Actual app screenshot"),
-        ("copy", S / "06_lab_recommendation.png", "05_app_ai_risk_and_recommendation.png", "Actual app screenshot"),
-        ("copy", S / "07_lab_comparison.png", "06_app_comparison.png", "Actual app screenshot · one illustrative scenario"),
-        ("copy", S / "08_lab_ground_truth.png", "07_app_ground_truth_view.png", "Actual app screenshot · retrospective ground-truth view"),
-        ("fig", F / "fig1_sensitivity.png", "08_results_sensitivity.png",
-         ("Pre-registered result: AI not better than the standard shift",
-          "Independent confirmatory sets: 600 + 200 synthetic scenarios. Equal budget. 95% cluster-bootstrap CIs.")),
-        ("fig", F / "fig4_paired_differences.png", "09_results_paired.png",
-         ("Paired comparisons: development vs. confirmatory",
-          "Earlier gains (grey, non-independent data) did not replicate on independent data (dark).")),
-        ("fig", F / "fig7_ai_status.png", "10_ai_inconclusive.png",
-         ("The AI was inconclusive in 586 of 600 (98%) scenarios",
-          "It says so explicitly, but it rarely has actionable evidence. Subgroups are small (exploratory).")),
-        ("copy", S / "11_performance.png", "11_app_validation_page.png", "Actual app screenshot"),
+        ("copy", S / "05_certificate_map_initial.png", "04_app_blind_spots_single_measurement.png", shot),
+        ("copy", S / "04_certificate_map_recommended.png", "05_app_recommended_policy.png", shot),
+        ("copy", S / "06_certificate_injected_error.png", "06_app_injected_error_test.png", shot + " · one illustrative plan"),
+        ("fig", F / "v3_fig5_example_certificate.png", "07_example_certificate.png",
+         ("Blind-Spot Certificate for one synthetic plan",
+          "Minimum detectable error per leaf row and bank. Red = blind spot (MDE95 > 1 mm).")),
+        ("fig", F / "v3_fig1_tradeoff.png", "08_results_tradeoff.png",
+         ("1000 fresh plans: sensitivity vs. extra measurements",
+          "Certificate allocation matched 'always two' with 27% fewer extra measurements; not better than the half shift.")),
+        ("fig", F / "v3_fig2_calibration.png", "09_results_calibration.png",
+         ("Predictions made before measuring were calibrated",
+          "ECE 0.006, AUC 0.998 on the pre-registered confirmatory set (synthetic).")),
+        ("fig", F / "v3_fig4_robustness.png", "10_results_robustness_negative.png",
+         ("Negative result: weaker on error shapes it does not model",
+          "Stripe errors: certificate allocation lost sensitivity vs. the half shift (95% CI excludes 0).")),
+        ("copy", S / "08_v3_validation.png", "11_app_validation_page.png", shot),
         ("copy", M / "infographics" / "system_architecture.png", "12_architecture.png", None),
     ]
     for kind, src, name, extra in items:

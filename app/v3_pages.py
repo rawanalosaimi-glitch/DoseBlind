@@ -88,7 +88,7 @@ def page_certificate():
         a, b, c = st.columns(3)
         ft = a.selectbox("Field type", FIELD_TYPES, index=0, key="c_ft")
         fs = a.slider("Field size (mm)", 40.0, 75.0, 60.0, 1.0, key="c_fs")
-        seed = a.number_input("Plan seed", 0, 10_000_000, 7, 1, key="c_seed")
+        seed = a.number_input("Plan seed", 0, 10_000_000, 11, 1, key="c_seed")
         sp = b.select_slider("Detector spacing (mm)", [5.0, 7.0, 10.0], 10.0, key="c_sp")
         sz = b.select_slider("Detector size (mm)", [0.8, 2.5, 5.0], 2.5, key="c_sz")
         nz = b.slider("Detector noise (1 sd, % of reading)", 0.3, 1.0, 0.5, 0.1, key="c_nz")
@@ -147,15 +147,20 @@ def page_certificate():
                   "noise model.")
 
     st.subheader("Test the certificate: inject a physical error")
+    st.caption("Defaults to the weakest leaf row of the recommended measurement plan, i.e. where the certificate says "
+               "the measurement is least able to see an error.")
     geo = PlanGeometry(ref, grid)
+    leaf_rows = [r for r in cert.mde_table(idx[k]) if r["type"] == "leaf"]
+    weakest = max(leaf_rows, key=lambda r: (r["mde95"], -r["p1mm"])) if leaf_rows else None
     a, b, c, d = st.columns(4)
     et = a.selectbox("Error type", ["single leaf", "jaw"], key="inj_t")
     if et == "single leaf" and geo.bands:
         bi = b.selectbox("Leaf row (y, mm)", list(range(len(geo.bands))), format_func=lambda i: f"{geo.bands[i][0]:+.1f}",
-                         index=len(geo.bands) // 2, key="inj_b")
+                         index=weakest["loc"] if weakest else len(geo.bands) // 2, key=f"inj_b_{ss.cert_key}")
     else:
         bi = None
-    side = c.radio("Side", ["left / lower", "right / upper"], key="inj_s")
+    side = c.radio("Side", ["left / lower", "right / upper"], index=0 if (weakest is None or weakest["side"] < 0) else 1,
+                   key=f"inj_s_{ss.cert_key}")
     dl = d.select_slider("Displacement (mm)", [-3.0, -2.0, -1.0, -0.5, 0.5, 1.0, 2.0, 3.0], 1.0, key="inj_d")
     if st.button("Deliver, measure and compare"):
         sg = -1 if side.startswith("left") else 1

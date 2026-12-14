@@ -30,3 +30,25 @@
 * The results depend on the synthetic error model and on the detection-matching definition.
 * The confirmatory sets come from the same simulator as the development data.
 * Transfer to the real world is untested.
+
+
+## V3 audit (Blind-Spot Certificate, 2026-12-14)
+| # | Check | Status | Evidence / note |
+|---|---|---|---|
+| V3-1 | Certificate never sees measurements or ground truth | ✅ | It receives `PlanInfo` only; `test_certificate_uses_plan_only` |
+| V3-2 | Thresholds chosen on development data only | ✅ | dev seeds 10e6; T = 0.80 / 0.92 frozen in `configs/v3_protocol.json` |
+| V3-3 | Protocol committed before confirmatory data | ✅ | commit `8fd2635` (protocol + SHA-256 hashes) precedes `562967b` (results); see `GIT_HISTORY.txt` |
+| V3-4 | Strong conventional baselines, not weakened | ✅ | half-spacing shift, always-two, pitch rule, geometric heuristic, V2 ML, oracle |
+| V3-5 | Statistics valid for the design | ✅ | one error per plan → exact McNemar valid; sign-flip and bootstrap also reported |
+| V3-6 | Negative results reported | ✅ | primary endpoint not met; S2 not met; stripes significantly worse; certificate single shift rejected at feasibility |
+| V3-7 | Post-hoc analyses labelled | ✅ | `results/v3/posthoc_spacing_rules.json` (pitch rules, exploratory) |
+| V3-8 | Error model and noise fixed before confirmation | ✅ | the same generator and parameters for dev and confirm; robustness sets use the V2 shapes unchanged |
+| V3-9 | No ML claimed | ✅ | deterministic physics; V2 model shown only as an archived baseline |
+| V3-10 | No originality, patent-clearance or clinical claims | ✅ | `V3_Prior_Art_Matrix.md`, app, report, Devpost text |
+| V3-11 | Illustrative app example disclosed as one chosen plan | ✅ | Demo defaults (seed 11) labelled illustrative; injection defaults to the weakest row |
+
+**V3 residual risks:**
+* All data are synthetic, and the error library is idealised.
+* The confirmatory data come from the same simulator family as the development data.
+* Performance drops on error shapes outside the library.
+* There is no real-device validation.

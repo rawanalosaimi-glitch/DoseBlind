@@ -1,4 +1,4 @@
-"""Plotly figure helpers for the DoseBlind AI app (all axes in mm, dose in % of D_ref,max)."""
+"""Plotly figure helpers for the DoseBlind app (all axes in mm, dose in % of D_ref,max)."""
 from __future__ import annotations
 
 import numpy as np

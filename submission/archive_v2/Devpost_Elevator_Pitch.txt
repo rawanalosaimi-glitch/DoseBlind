@@ -1,0 +1,1 @@
+Can AI choose where to take one extra radiotherapy QA measurement? We built and pre-registered a fair test on synthetic data. Honest answer: not better than the standard shift.

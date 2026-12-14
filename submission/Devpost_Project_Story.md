@@ -1,70 +1,77 @@
 ## Inspiration
-In radiotherapy, patient-specific quality assurance (QA) often uses a detector array: a grid of small detectors placed in a phantom to measure the delivered dose. As a medical physics student I learned that these detectors sit several millimetres apart and each one averages the dose over its own area. A small hot or cold spot that falls *between* detectors can therefore pass QA unnoticed. A common remedy is to repeat the measurement with the array shifted by half a detector spacing. That made us ask a simple question: **if we take one extra measurement, can AI tell us where to put it?**
+Patient-specific radiotherapy QA often uses a 2-D detector array: small detectors 5–10 mm apart, each averaging dose over its area. Multileaf-collimator (MLC) leaves are about 5 mm wide. So a 1 mm error on one leaf can fall between detector rows and still pass. Published error-injection studies report how sensitive a *device* is, on average over many plans. A physicist checking *this* plan today does not get an answer to a simpler question: **which plausible delivery errors could this measurement not have seen?**
+
+(Our first two versions asked whether AI could choose where to place an extra measurement. In a pre-registered test it was not better than the standard half-spacing shift. That result is archived in the repository and shaped this redesign.)
 
 ## What it does
-DoseBlind AI is a simulation-based research prototype (not a medical device) with three parts:
+DoseBlind is a simulation-based research prototype, not a medical device. Before delivery, using only the plan and a description of the detector array, it produces a **Blind-Spot Certificate**:
 
-1. **A transparent 2-D QA simulator.** It generates synthetic reference dose maps (rectangular, circular, wedged, multi-region, concave high-gradient), hides random hot/cold spots in the "delivered" dose, and simulates a detector array with finite spacing, area averaging and measurement noise.
-2. **A trained AI risk model.** After the initial measurement, a calibrated ensemble of gradient-boosted trees estimates, for every point, the probability that an out-of-tolerance deviation is present **and was missed**. It uses only information a physicist would have: the plan, the detector geometry and the measured residuals. The hidden ground truth is isolated in code and never reaches the model (checked by automated tests).
-3. **A measurement recommender.** It scores every feasible translation of the whole array by risk-weighted coverage and recommends one, or says the evidence is inconclusive.
+1. **Error library.** Every leaf row × bank and both jaws, displaced by ±0.5, 1, 2 and 3 mm, modelled as first-order edge shifts of the planned dose.
+2. **Forward detector model.** Each error's dose change is area-averaged over each detector, and a noise model and the pass/fail tolerance turn it into a probability that the measurement flags it.
+3. **Certificate.** For every location it reports the probability of detection and the **minimum detectable error (MDE95)**. A blind spot is a location where a 1 mm error would not be detected with 95% probability.
+4. **Allocation.** It recommends **0, 1 or 2** supplementary shifted measurements: the smallest number whose predicted detection over the library reaches a threshold (standard T = 0.80, high assurance T = 0.92).
 
-An interactive Streamlit app lets you run the full workflow: Generate Scenario → Initial Measurement → Analyze Blind Spots → AI Recommendation → Supplementary Measurement → Compare → Export. It also has pages for AI analysis, validation results, scientific background and limitations.
+In the Streamlit app you compute the certificate and see the blind spots on the dose map. You then compare policies, inject a real physical error into the weakest leaf row, and check whether each policy catches it.
+
+It uses **no machine learning**: the certificate is a deterministic physics calculation, which is why it is fast (median 175 ms) and explainable. We tested AI in V2 and it did not add value here, so we did not force it in.
 
 ## How we built it
-- **Python, NumPy, SciPy** for the dose model, detector area-averaging (sub-sampled integration), noise and the evaluation logic.
-- **scikit-learn** `HistGradientBoostingClassifier` (5-member bootstrap ensemble) with isotonic calibration. It uses 19 features: distance to the nearest detector, plan gradient and curvature, nearby residuals and their noise-normalised size, and local flags.
-- **Fair experiments.**
-  - Data: 800 training and 200 validation scenarios, split by whole scenario. Model selection and calibration used only validation data.
-  - Strategies, all with the **same budget** of one supplementary measurement: random shift, the standard half-spacing shift, two non-AI heuristics, AI-guided, and a conservative "AI-gated" policy.
-  - A ground-truth "oracle" is shown as a non-deployable upper bound.
-- **A pre-registered confirmatory test.** Our first test set had been used while we fixed a failed first version, so it was no longer independent. We therefore froze the model and code. Before generating any new data, we committed a written protocol to git: primary endpoint, statistical test and decision rules. We then evaluated **once** on 600 fresh scenarios plus 200 stress scenarios with stripe-shaped errors the model never saw.
-- **Statistics:**
-  - Cluster-bootstrap 95% confidence intervals.
-  - **Scenario-level** paired tests: a sign-flip randomisation test and a clustered McNemar test. Several deviations in one scenario share one shift, so the ordinary McNemar independence assumption does not hold.
-  - Holm adjustment for secondary comparisons.
-- **Streamlit + Plotly** for the dashboard, **pytest** for the tests (including leakage checks and a headless app walkthrough), and Matplotlib for figures.
+- **Python, NumPy, SciPy** for the plan generator, physical MLC/jaw error model, exact detector area averaging, noise model and certificate.
+- **Fair, pre-registered evaluation.**
+  - Thresholds were chosen on 300 development plans and then frozen.
+  - The protocol, endpoints and SHA-256 hashes of the code were **committed to git before the confirmatory data were generated** (see the git history).
+  - Confirmatory set: **1000 fresh synthetic plans** with 843 relevant errors and 152 error-free controls, tested once.
+  - Strong baselines: the conventional half-spacing shift, always two shifts, a pitch-based rule, a geometric heuristic, the V2 ML model, and an oracle upper bound.
+  - Robustness: two extra sets of 300 plans with error shapes the certificate does **not** model (Gaussian blobs, stripes).
+- **Statistics:** exact McNemar (one error per plan), scenario sign-flip tests, bootstrap 95% CIs, and calibration (ECE, AUC, Brier).
+- **Streamlit + Plotly** app, **pytest** (58 automated tests, including a headless app walkthrough and checks that ground truth never reaches the certificate), Matplotlib figures.
 
 ## Results (synthetic data, pre-registered confirmatory set)
-600 independent scenarios with 938 hidden deviations:
+| Policy | Extra measurements / plan | Sensitivity [95% CI] | Missed |
+|---|---|---|---|
+| Single measurement | 0.00 | 0.900 [0.880, 0.921] | 84 |
+| + half-spacing shift (conventional) | 1.00 | 0.970 [0.958, 0.981] | 25 |
+| + certificate-chosen single shift | 1.00 | 0.976 [0.966, 0.986] | 20 |
+| + V2 ML-guided shift (archived) | 1.00 | 0.975 [0.964, 0.985] | 21 |
+| + two one-third shifts (always) | 2.00 | 0.981 [0.972, 0.989] | 16 |
+| Pitch rule (dev-tuned) | 1.05 | 0.975 [0.964, 0.986] | 21 |
+| **Certificate allocation T=0.80** | 0.98 | 0.976 [0.966, 0.986] | 20 |
+| **Certificate allocation T=0.92** | 1.45 | 0.982 [0.973, 0.991] | 15 |
+| Oracle (not deployable) | 1.00 | 0.993 [0.987, 0.998] | 6 |
 
-| Strategy | Measurements | Sensitivity [95% CI] |
-|---|---|---|
-| Single measurement | 1 | 0.830 [0.806, 0.854] |
-| Random shift | 2 | 0.897 [0.876, 0.916] |
-| Half-spacing shift (standard) | 2 | 0.907 [0.888, 0.926] |
-| AI-guided shift | 2 | 0.906 [0.888, 0.924] |
-| AI-gated policy | 2 | 0.912 [0.893, 0.927] |
-| Oracle (not deployable) | 2 | 0.947 [0.931, 0.961] |
+- **Met:** the certificate's predictions, made before measuring, were calibrated. ECE was 0.0056 and AUC 0.998; Brier was 0.0113, versus 0.0153 for a naive noise-free geometry check.
+- **Met:** high-assurance allocation (T = 0.92) matched "always two extra measurements" (+0.001) using **27% fewer** extra measurements (1.45 vs 2.00 per plan).
+- **Not met (primary endpoint):** standard allocation (T = 0.80) vs the conventional half shift was +0.006 [-0.002, +0.014], p = 0.27. It was **not better**.
+- **Not met:** no significant gain over a simple pitch rule (+0.001, p = 1.00). A post-hoc pitch rule achieved most of the saving.
+- **Negative robustness result:** for stripe errors outside the library, allocation lost sensitivity against the half shift (-0.039 [-0.072, -0.004]). The certificate optimises for the hypotheses it models.
 
-- **Any second measurement helped a lot**: sensitivity rose from 0.830 to about 0.90.
-- **AI-guided was not better than the standard half-spacing shift.** The difference was −0.001 (95% CI −0.012 to +0.010, scenario-level p = 1.0). No statistically significant difference was demonstrated. Non-significance alone does not prove equivalence. Our pre-specified ±2-percentage-point margin is arbitrary, and the whole interval lies within it. The honest reading is that **the AI added no measurable benefit**.
-- **The AI was inconclusive in 586 of 600 scenarios (98%).** It reported either that it saw no evidence of a missed deviation, or that its preferred shift was not clearly better than the standard one. This is transparent, but it means the model rarely has actionable information.
-- **An earlier advantage did not replicate.** On our earlier, non-independent test set, AI looked significantly better than a random shift (+0.031). On the fresh data that advantage shrank to +0.010 and was not significant (p = 0.28). This is why we report the confirmatory set as the primary evidence.
-- **Unseen stripe-shaped errors:** the half-spacing shift (0.869) was numerically better than AI (0.838, p = 0.10).
-- **Few false alarms:** error-free control scenarios rarely produced them (at most 2% of controls).
-- **Headroom:** the oracle shows that a perfect risk map could gain about 4 percentage points with the same single shift. Our model captured none of that gap on independent data.
+## How it differs from the closest work
+Based on a reasonable public search (PubMed, DOIs, search-engine results for patents, GitHub and Devpost). This was **not** an exhaustive or legal search, and we make no originality claim.
+- *Error-injection sensitivity studies* report detectability per device and on average. DoseBlind reports it **per plan, per leaf row and bank, before delivery**.
+- *Merged half-pitch measurements* always add one shift. DoseBlind decides whether 0, 1 or 2 are needed and says what remains blind.
+- *ML "virtual QA"* predicts whether a plan will pass. DoseBlind predicts what the measurement **cannot see**.
+
+The individual components are established. Our contribution is the plan-specific certificate output, the allocation rule built on it, and their independent pre-registered evaluation, including where they fail.
 
 ## Challenges we ran into
-- **Our first version failed, and we kept the record.** In run 1 the model learned to predict *any* deviation. That made it point the extra measurement at errors that were **already flagged**, so it did worse than the half-spacing shift. We redefined the target as the risk of a deviation that was *missed*, which is the real question. Run 1 also used noise that was too high relative to the 3% action threshold, causing about 40% false alarms on error-free cases. Both runs are documented. Fixing these problems after looking at the test set made that test set non-independent. We dealt with this by pre-registering a fresh confirmatory evaluation, and it turned the apparent advantage into a null result.
-- Keeping ground truth strictly separate from the AI, and making the comparison fair under an equal measurement budget.
-- Defining "detected" in a spatially meaningful way rather than using pixel accuracy.
+- Our V2 AI idea failed its pre-registered test. We kept that result and redesigned around the question it exposed.
+- Our first certificate-chosen single shift was no better than the half shift on development data. We rejected it at the feasibility gate instead of tuning it.
+- We had to make the error model physical (leaf and jaw edge shifts) rather than generic hot and cold spots.
 
 ## Accomplishments that we're proud of
-- A complete, reproducible pipeline with one command each for training, experiments, figures and tests, plus a clean-install check. The development-test results were reproduced exactly on re-run.
-- An honest, pre-registered evaluation that reports a **null result** against the standard method, a failed first version, a stress test and an oracle upper bound.
-- An app that never presents AI risk as a finding: only measured flags count, and the model can say "inconclusive."
+- A useful output (an explicit, plan-specific blind-spot map) that was validated for calibration on fresh data.
+- A fully reproducible, pre-registered workflow where the negative results are reported as prominently as the positive ones.
 
 ## What we learned
-- **Sparse sampling is a real, quantifiable blind spot.** On the confirmatory set, one measurement missed 17% of injected deviations, and 46% of the smallest ones (σ 1.5–2.5 mm).
-- **A simple, well-chosen baseline is hard to beat.** The half-spacing shift was as good as our AI. AI must be tested against such baselines, not only against doing nothing.
-- **A good point-level model is not a good decision.** Test AUC was 0.93, yet the shift choices did not improve.
-- **Re-using a test set while fixing a model inflates results.** Pre-registration and fresh data are cheap in simulation, and they changed our conclusion.
+- A simple conventional method (the half shift) is hard to beat, and good baselines matter more than clever models.
+- Knowing *what you cannot see* is useful information even when it does not raise sensitivity.
+- Methods tuned to a hypothesis library can do worse outside it.
 
-## What's next for DoseBlind AI
-1. Find out whether *any* observable signal can beat the half-spacing shift. The oracle gap suggests there is room, but our features did not capture it.
-2. Phantom experiments with a real detector array and deliberately introduced errors.
-3. Realistic detector geometries and response models, and MLC-type error models in training.
-4. Multi-step adaptive measurement and gamma-based analysis.
-5. Retrospective evaluation on clinical QA data with institutional approval, before any prospective study.
+## What's next for DoseBlind
+- Error libraries from real machine log files and failure statistics (FMEA).
+- Real plan geometries and measured array data, then a phantom study.
+- Arcs and 3-D arrays.
+- A safety floor: never fewer measurements than the department's standard.
 
-**Disclaimers:** All data are synthetic. DoseBlind AI is not a medical device and is not clinically validated. Our literature search was limited, and we make no novelty or patent claims. Fixed shifted-array measurements and AI reconstruction from sparse arrays already exist. This project was developed with the help of an AI coding assistant (Claude). All results were produced by the included code and can be reproduced.
+## Disclosure
+Synthetic data only; no patient data. This is not a clinically validated or approved medical device and it does not control equipment. A blind-spot-free certificate does not mean the delivery is error-free. The project was developed with AI assistance (Claude); third-party licences are in `THIRD_PARTY_LICENSES.md`.
