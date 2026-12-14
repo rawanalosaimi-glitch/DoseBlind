@@ -15,9 +15,9 @@ STRATS = ["random", "fixed_half", "heuristic_geom", "heuristic_resid", "ai", "or
 def main():
     df = pd.read_csv(os.path.join(ROOT, "results", "experiment_results.csv"))
     dv = pd.read_csv(os.path.join(ROOT, "results", "deviation_results.csv"))
-    out = {"note": "Exploratory post-hoc analysis; subgroups are small; not used for any design decision.",
+    out = {"note": "Exploratory post-hoc analysis (test/stress = development sets; confirm/confirm_stress = confirmatory sets). Subgroups are small; not used for any design decision.",
            "metric": "rescue rate = fraction of deviations missed by the initial measurement that are detected after one supplementary measurement"}
-    for sp in ["test", "stress"]:
+    for sp in ["test", "stress", "confirm", "confirm_stress"]:
         st = df[(df.split == sp) & (df.strategy == "ai")][["scenario", "status"]]
         d = dv[dv.split == sp].merge(st, on="scenario")
         out[sp] = {}

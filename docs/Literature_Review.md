@@ -104,11 +104,28 @@ study of an adaptive supplementary-measurement strategy*, benchmarked against th
 17. Neural reconstruction for super-resolution radiotherapy QA from sparse dosimeter arrays. ASTRO 2025 Annual Meeting abstract. https://am25.astro.org/sessions/qp-28-21633/neural-reconstruction-for-super-resolution-radiotherapy-qa-from-sparse-dosimeter-arrays-107008 [URL✓]
 18. ESTRO 2026 Abstract Book, Part II (implicit neural representation fine-tuned on sparse ArcCHECK data). https://online.flippingbook.com/view/700996046/867/ [URL✓]
 19. Friedman JH. Greedy function approximation: a gradient boosting machine. *Ann Stat.* 2001;29(5):1189–1232. https://doi.org/10.1214/aos/1013203451 [DOI✓]
-20. Pedregosa F, et al. Scikit-learn: machine learning in Python. *J Mach Learn Res.* 2011;12:2825–2830. [Known]
-21. Krause A, Singh A, Guestrin C. Near-optimal sensor placements in Gaussian processes: theory, efficient algorithms and empirical studies. *J Mach Learn Res.* 2008;9:235–284. [Known]
+20. Pedregosa F, et al. Scikit-learn: machine learning in Python. *J Mach Learn Res.* 2011;12(85):2825–2830. https://jmlr.org/papers/v12/pedregosa11a.html [URL✓]
+21. Krause A, Singh A, Guestrin C. Near-optimal sensor placements in Gaussian processes: theory, efficient algorithms and empirical studies. *J Mach Learn Res.* 2008;9:235–284. https://www.jmlr.org/papers/v9/krause08a.html [URL✓]
 22. Zadrozny B, Elkan C. Transforming classifier scores into accurate multiclass probability estimates. *Proc. KDD* 2002. https://doi.org/10.1145/775047.775151 [DOI✓]
 23. Breiman L. Random forests. *Mach Learn.* 2001;45:5–32. https://doi.org/10.1023/A:1010933404324 [DOI✓]
 24. Variance-based adaptive selection of measurement locations for radiation-field reconstruction (arXiv:2505.07088). https://arxiv.org/pdf/2505.07088v1 [URL✓]
 25. Bayesian optimisation for real-time γ-localisation measurements with robotic platforms. *EPJ Web Conf.* (ANIMMA 2025). https://www.epj-conferences.org/articles/epjconf/pdf/2025/23/epjconf_animma2025_07002.pdf [URL✓]
 26. Sparse gain radio map reconstruction with geometry priors and uncertainty-guided measurement selection (arXiv:2604.05788). https://arxiv.org/pdf/2604.05788 [URL✓]
-27. Settles B. Active learning literature survey. Computer Sciences Technical Report 1648, University of Wisconsin–Madison; 2009. [Known]
+27. Settles B. Active learning literature survey. Computer Sciences Technical Report 1648, University of Wisconsin–Madison; 2009. https://research.cs.wisc.edu/techreports/2009/TR1648.pdf [URL✓]
+28. Durkalski VL, Palesch YY, Lipsitz SR, Rust PF. Analysis of clustered matched-pair data. *Stat Med.* 2003;22(15):2417–2428. https://doi.org/10.1002/sim.1438 [DOI✓] (used for the clustered McNemar test)
+29. Error detection using a multi-channel hybrid network with a low-resolution detector in patient-specific quality assurance. (PMC11163496). https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11163496/ [URL✓]
+30. Prior-informed neural framework for super-resolution reconstruction from sparse measurements. Stanford University technology-licensing listing, docket S25-538. https://techfinder.stanford.edu/technology/prior-informed-neural-framework-super-resolution-reconstruction-sparse-measurements [URL✓] (indicates that IP protection is being pursued for neural reconstruction from sparse QA arrays; its scope was not analysed)
+
+## Re-verification log (final correction pass, 2026-12-14)
+
+* All 15 DOIs listed above were resolved again through `https://doi.org`. Each returned HTTP 302 to the publisher
+  (Wiley/AAPM, Project Euclid, ACM, Springer). DOI resolution shows that the DOI exists. The titles, authors, years and
+  pages were checked against search-engine records. The full texts were **not** read, and Crossref metadata could not
+  be retrieved from this environment.
+* References 20, 21 and 27, previously tagged [Known], were confirmed by search-engine results that point to the
+  publishers' own pages (JMLR; UW–Madison). They are now tagged [URL✓].
+* References 12–18, 24–26, 29 and 30 are tagged [URL✓]: the title and URL were returned by a search engine. PMC and
+  arXiv pages could not be opened directly from this environment, so the author lists of these items were not
+  checked.
+* New references 28–30 were added in this pass. Reference 28 supports the statistical method. References 29 and 30
+  were found in the re-run of the novelty search and were added to the prior-art matrix.

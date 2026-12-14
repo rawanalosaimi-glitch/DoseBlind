@@ -74,7 +74,14 @@
     "heuristic_geom",
     "heuristic_resid",
     "ai",
+    "ai_gated",
     "oracle"
+  ],
+  "splits": [
+    "test",
+    "stress",
+    "confirm",
+    "confirm_stress"
   ],
   "stress_test": "elongated stripe deviations (1-2 mm half-width, 15-35 mm long), a shape never seen in training",
   "model_path": "models/risk_model.joblib"

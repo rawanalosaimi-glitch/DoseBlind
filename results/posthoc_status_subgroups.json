@@ -1,5 +1,5 @@
 {
-  "note": "Exploratory post-hoc analysis; subgroups are small; not used for any design decision.",
+  "note": "Exploratory post-hoc analysis (test/stress = development sets; confirm/confirm_stress = confirmatory sets). Subgroups are small; not used for any design decision.",
   "metric": "rescue rate = fraction of deviations missed by the initial measurement that are detected after one supplementary measurement",
   "test": {
     "low_evidence": {
@@ -80,6 +80,88 @@
         "heuristic_resid": 0.364,
         "ai": 0.545,
         "oracle": 0.727
+      }
+    }
+  },
+  "confirm": {
+    "low_evidence": {
+      "n_scenarios": 216,
+      "n_deviations": 402,
+      "n_initially_missed": 36,
+      "rescue_rate": {
+        "random": 0.278,
+        "fixed_half": 0.444,
+        "heuristic_geom": 0.417,
+        "heuristic_resid": 0.389,
+        "ai": 0.389,
+        "oracle": 0.611
+      }
+    },
+    "not_distinguishable": {
+      "n_scenarios": 227,
+      "n_deviations": 503,
+      "n_initially_missed": 106,
+      "rescue_rate": {
+        "random": 0.415,
+        "fixed_half": 0.472,
+        "heuristic_geom": 0.481,
+        "heuristic_resid": 0.462,
+        "ai": 0.443,
+        "oracle": 0.689
+      }
+    },
+    "ok": {
+      "n_scenarios": 14,
+      "n_deviations": 33,
+      "n_initially_missed": 17,
+      "rescue_rate": {
+        "random": 0.471,
+        "fixed_half": 0.353,
+        "heuristic_geom": 0.412,
+        "heuristic_resid": 0.353,
+        "ai": 0.588,
+        "oracle": 0.824
+      }
+    }
+  },
+  "confirm_stress": {
+    "low_evidence": {
+      "n_scenarios": 76,
+      "n_deviations": 131,
+      "n_initially_missed": 54,
+      "rescue_rate": {
+        "random": 0.389,
+        "fixed_half": 0.741,
+        "heuristic_geom": 0.685,
+        "heuristic_resid": 0.685,
+        "ai": 0.667,
+        "oracle": 0.815
+      }
+    },
+    "not_distinguishable": {
+      "n_scenarios": 72,
+      "n_deviations": 162,
+      "n_initially_missed": 69,
+      "rescue_rate": {
+        "random": 0.551,
+        "fixed_half": 0.71,
+        "heuristic_geom": 0.71,
+        "heuristic_resid": 0.725,
+        "ai": 0.681,
+        "oracle": 0.841
+      }
+    },
+    "ok": {
+      "n_scenarios": 11,
+      "n_deviations": 28,
+      "n_initially_missed": 17,
+      "rescue_rate": {
+        "random": 0.176,
+        "fixed_half": 0.529,
+        "heuristic_geom": 0.353,
+        "heuristic_resid": 0.353,
+        "ai": 0.294,
+        "oracle": 0.882
       }
     }
   }
