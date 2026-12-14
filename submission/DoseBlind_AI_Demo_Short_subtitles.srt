@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:08,235
+This is DoseBlind AI. We asked one question. After a radiotherapy QA measurement, can AI choose where the next detector array measurement should go?
+
+2
+00:00:08,235 --> 00:00:16,911
+Detector arrays only see dose where the detectors are. In our simulation, a single measurement caught 83 percent of the hidden hot and cold spots.
+
+3
+00:00:16,911 --> 00:00:27,096
+After the first measurement, a trained model estimates where a missed deviation may still hide. It uses only the plan, the geometry and the residuals, and then ranks every possible shift of the array.
+
+4
+00:00:27,096 --> 00:00:33,009
+Then one supplementary measurement is taken, and all strategies are compared with exactly the same budget.
+
+5
+00:00:33,009 --> 00:00:43,218
+Our first test set had been reused while we fixed a failed first version, so it was not independent. We froze the model, committed a written protocol, and tested once on six hundred new scenarios.
+
+6
+00:00:43,218 --> 00:00:56,677
+Any second measurement helped. Sensitivity rose from zero point eight three to about zero point nine one. But the AI was not better than the standard half spacing shift: zero point nine zero six versus zero point nine zero seven.
+
+7
+00:00:56,677 --> 00:01:05,783
+The AI was inconclusive in 586 of 600 scenarios. It says so honestly, but it rarely has useful evidence.
+
+8
+00:01:05,783 --> 00:01:12,160
+An earlier advantage over random shifts did not replicate on the independent data. We report both results.
+
+9
+00:01:12,160 --> 00:01:22,299
+This is a simulation study, not a medical device. Our honest conclusion: the simple standard shift is hard to beat. DoseBlind AI. Detect the unseen. Measure with confidence.

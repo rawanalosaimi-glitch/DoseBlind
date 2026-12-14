@@ -106,9 +106,10 @@ def stage():
 def page_overview():
     st.markdown("""<div class="db-hero"><h1>DoseBlind AI</h1>
     <p class="tag">Detect the unseen. Measure with confidence.</p>
-    <p style="color:#CBD5E1;margin-top:10px;">An AI-guided adaptive measurement strategy that recommends where to
-    place <b>one supplementary detector-array measurement</b> during radiotherapy QA, so that localised dose
-    deviations falling between detectors are more likely to be measured.</p></div>""", unsafe_allow_html=True)
+    <p style="color:#CBD5E1;margin-top:10px;">A simulation research prototype that tests whether AI can choose
+    where to place <b>one supplementary detector-array measurement</b> during radiotherapy QA, so that localised dose
+    deviations falling between detectors are more likely to be measured. <b>Pre-registered result: in this
+    simulation it was not better than the standard half-spacing shift.</b></p></div>""", unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
     c1.markdown("""<div class="db-card"><h4>The problem</h4>Detector arrays sample a dose distribution at
     discrete points (typically millimetres apart) and average over each detector's sensitive area. A small hot or cold
@@ -131,16 +132,26 @@ def page_overview():
         st.image(fig, width="stretch")
     s = load_summary()
     st.subheader("Project status")
-    if s and "test" in s:
-        S = s["test"]["strategies"]
+    if s and "confirm" in s:
+        S = s["confirm"]["strategies"]
         a, f, h = S["ai"]["sensitivity"], S["fixed_half"]["sensitivity"], S["single"]["sensitivity"]
+        P = s["confirm"]["paired_ai_vs"]["ai_minus_fixed_half"]
+        A = s["confirm"]["ai_status_analysis"]
         k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Held-out test scenarios", s["test"]["n_scenarios"])
+        k1.metric("Confirmatory scenarios (independent)", s["confirm"]["n_scenarios"])
         k2.metric("Sensitivity, single measurement", f"{100*h[0]:.1f}%")
         k3.metric("Sensitivity, + half-spacing shift", f"{100*f[0]:.1f}%")
-        k4.metric("Sensitivity, + AI-guided shift", f"{100*a[0]:.1f}%", f"{100*(a[0]-f[0]):+.1f} pts vs half-shift")
-        st.caption("Computed by experiments/run_experiments.py on synthetic held-out scenarios (95% CIs on the "
-                   "Performance page). Simulation evidence only.")
+        k4.metric("Sensitivity, + AI-guided shift", f"{100*a[0]:.1f}%", f"{100*(a[0]-f[0]):+.1f} pts vs half-shift",
+                  delta_color="off")
+        st.markdown(
+            f'<div class="db-warn"><b>Honest result.</b> On the pre-registered confirmatory set, AI-guided selection '
+            f'was <b>not better</b> than the standard half-spacing shift: Δ = {P["sensitivity_difference"][0]:+.3f} '
+            f'(95% CI {P["sensitivity_difference"][1]:+.3f} to {P["sensitivity_difference"][2]:+.3f}; scenario-level '
+            f'p = {P["cluster_signflip_p"]:.2f}). No statistically significant difference was demonstrated; this alone '
+            f'does not establish equivalence. The AI was inconclusive in {A["n_inconclusive"]} of {A["n_scenarios"]} '
+            f'scenarios. Recommended default: the half-spacing shift.</div>', unsafe_allow_html=True)
+        st.caption("Computed by experiments/run_experiments.py on synthetic scenarios evaluated once under "
+                   "docs/Confirmatory_Protocol.md (details on the Performance page). Simulation evidence only.")
     else:
         st.info("Run `python -m experiments.run_experiments` to generate validation results.")
     st.markdown(f'<div class="db-warn">{DISCLAIMER}</div>', unsafe_allow_html=True)
@@ -297,7 +308,7 @@ def page_lab():
     if "compare" in ss:
         st.subheader("Retrospective comparison on this scenario (uses ground truth for scoring only)")
         st.dataframe(ss.compare, width="stretch", hide_index=True)
-        st.caption("One scenario is anecdotal; see Performance & Validation for held-out statistics.")
+        st.caption("One scenario is anecdotal; see Performance & Validation for the pre-registered confirmatory statistics.")
 
 
 def export_bytes():
@@ -348,7 +359,7 @@ def page_ai():
         fig = go.Figure(go.Bar(x=list(imp.values())[:10][::-1], y=list(imp.keys())[:10][::-1], orientation="h",
                                marker_color=viz.CYAN))
         fig.update_layout(paper_bgcolor=viz.PANEL, plot_bgcolor=viz.NAVY, font=dict(color=viz.TEXT), height=360,
-                          title="Permutation importance on held-out test points (drop in average precision)",
+                          title="Permutation importance on development-test points (drop in average precision)",
                           margin=dict(l=140, r=20, t=50, b=40))
         st.plotly_chart(fig, width="stretch")
     st.subheader("Detected vs. potentially missed")
@@ -372,10 +383,11 @@ def page_perf():
     st.caption(s["note"] + " " + s["budget_note"] + " CI: " + s["ci_method"])
     names = {"single": "Single (1 meas.)", "random": "Random shift", "fixed_half": "Half-spacing shift",
              "heuristic_geom": "Geometry heuristic", "heuristic_resid": "Residual heuristic", "ai": "AI-guided",
-             "oracle": "Oracle (not deployable)"}
-    split = st.radio("Dataset", ["test", "stress"], horizontal=True,
-                     format_func=lambda x: "Held-out test (Gaussian deviations)" if x == "test"
-                     else "Stress test (unseen stripe-shaped deviations)")
+             "ai_gated": "AI-gated policy", "oracle": "Oracle (not deployable)"}
+    labels = {"confirm": "Confirmatory (independent, primary)", "confirm_stress": "Confirmatory stress (stripe deviations)",
+              "test": "Development-test (NOT independent)", "stress": "Development stress (NOT independent)"}
+    split = st.radio("Dataset", [k for k in labels if k in s], horizontal=True, format_func=labels.get)
+    st.caption(s.get("splits", {}).get(split, ""))
     S = s[split]["strategies"]
     st.write(f"**{s[split]['n_scenarios']} scenarios, {s[split]['n_deviations']} injected deviations.**")
     metric = st.selectbox("Metric", ["sensitivity", "rescue_rate_of_initially_missed", "flag_precision",
@@ -394,13 +406,32 @@ def page_perf():
                          "Extra detections /100 suppl. meas.": round(S[k]["extra_deviations_detected_per_100_supplementary_measurements"], 1),
                          "Median selection time (ms)": round(S[k]["median_selection_runtime_ms"], 1)} for k in names if k in S])
     st.dataframe(tab, hide_index=True, width="stretch")
-    st.subheader("Paired comparison: AI-guided vs. each alternative")
+    st.subheader("Paired comparisons (same scenarios, same budget)")
     P = s[split]["paired_ai_vs"]
-    st.dataframe(pd.DataFrame([{"Comparison": k.replace("ai_minus_", "AI − "),
+    st.dataframe(pd.DataFrame([{"Comparison": k.replace("ai_gated_minus_", "AI-gated − ").replace("ai_minus_", "AI − "),
                                 "Δ sensitivity [95% CI]": "%+.3f [%+.3f, %+.3f]" % tuple(v["sensitivity_difference"]),
-                                "Only AI detected": v["ai_only_detected"], "Only other detected": v["other_only_detected"],
-                                "McNemar exact p": "%.3g" % v["mcnemar_exact_p"]} for k, v in P.items()]),
+                                "Only first detected": v.get("ai_only_detected", v.get("ai_gated_only_detected")),
+                                "Only second detected": v["other_only_detected"],
+                                "Sign-flip p (scenario level)": "%.3g" % v["cluster_signflip_p"],
+                                "Clustered McNemar p": "%.3g" % v["clustered_mcnemar_p"],
+                                "Holm-adj. p": ("%.3g" % v["cluster_signflip_p_holm"]) if "cluster_signflip_p_holm" in v else "-",
+                                "Exact McNemar p (assumes independence)": ("%.3g" % v["mcnemar_exact_p_independence_assumed"])
+                                if "mcnemar_exact_p_independence_assumed" in v else "-"} for k, v in P.items()]),
                  hide_index=True, width="stretch")
+    st.caption("Deviations in the same scenario share one supplementary shift and are not independent, so inference "
+               "uses scenario-level tests. 'No significant difference' does not mean 'equivalent'.")
+    if "ai_status_analysis" in s[split]:
+        A = s[split]["ai_status_analysis"]
+        st.subheader("How often was the AI conclusive?")
+        st.write(f"**Inconclusive in {A['n_inconclusive']} of {A['n_scenarios']} scenarios "
+                 f"({100*A['fraction_inconclusive']:.1f}%).** Only status 'ok' indicates a clear advantage of the "
+                 "AI-preferred shift over the half-spacing shift on the model's own objective.")
+        st.dataframe(pd.DataFrame([{"Status": k, "Scenarios": v["n_scenarios"],
+                                    "AI shift = half-shift": v["ai_shift_identical_to_half_shift"],
+                                    "Initially missed deviations": v["n_initially_missed"],
+                                    "Rescue: half-shift": v["rescue_rate"]["fixed_half"], "Rescue: AI": v["rescue_rate"]["ai"],
+                                    "Rescue: oracle": v["rescue_rate"]["oracle"]} for k, v in A["by_status"].items()]),
+                     hide_index=True, width="stretch")
     st.subheader("Sensitivity by experimental condition")
     strat = s[split]["stratified_sensitivity"]
     col = st.selectbox("Stratify by", list(strat.keys()))
@@ -415,11 +446,12 @@ def page_perf():
                 cols[i % 2].image(os.path.join(figdir, f), width="stretch")
     tr = MODEL.meta.get("test_pixel_metrics") if MODEL is not None else None
     if tr:
-        st.subheader("Risk-model point-level metrics (held-out test scenarios)")
+        st.subheader("Risk-model point-level metrics (development-test scenarios)")
         st.write({k: (round(v, 4) if isinstance(v, float) else v) for k, v in tr.items()
                   if k in ("n_points", "prevalence", "roc_auc", "average_precision", "brier_calibrated", "brier_uncalibrated")})
-        st.caption("Point-level discrimination is not evidence of clinical effectiveness; the deviation-level "
-                   "measurement comparison above is the primary endpoint.")
+        st.caption("Point-level discrimination is not evidence of clinical effectiveness. A high AUC on this rare "
+                   "label did not translate into better shift choices; the deviation-level comparison on the "
+                   "confirmatory set is the primary endpoint.")
 
 
 def page_science():

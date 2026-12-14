@@ -13,7 +13,7 @@
 7. **Evaluation** (`simulation/metrics.py::evaluate`) with ground truth.
 8. **Aggregation** with cluster bootstrap CIs and paired tests (`experiments/run_experiments.py`).
 
-Dataset sizes (final run): train 800, validation 200 (100 for model selection + 100 for calibration), held-out test
+Dataset sizes (final run): train 800, validation 200 (100 for model selection + 100 for calibration), development-test
 600 scenarios, stress test 200 scenarios with stripe deviations never seen in training.
 
 Commands:
@@ -22,3 +22,8 @@ python -m experiments.train_model          # trains + saves models/risk_model.jo
 python -m experiments.run_experiments      # writes results/*.csv, summary_metrics.json, experiment_config.json
 python -m experiments.make_figures         # writes results/figures/*.png
 ```
+
+**Confirmatory sets (final correction pass):** `confirm`, 600 Gaussian scenarios with seed offset 6,000,000, and
+`confirm_stress`, 200 stripe scenarios with seed offset 7,000,000. They use the same distributions and were
+evaluated once with the frozen model (see `Confirmatory_Protocol.md`). The development-test and stress sets are not
+independent of the design decisions.

@@ -12,14 +12,14 @@
 | Training data | 800 synthetic scenarios, 1,202,914 points (all positives + ≤1500 random negatives per scenario); positive fraction 0.0066 |
 | Model selection | first 100 validation scenarios, criterion average precision |
 | Calibration | isotonic regression on the other 100 validation scenarios |
-| Test | 600 held-out scenarios, 2,050,307 points, prevalence 0.0031 |
+| Point-level test | 600 development-test scenarios (not used for training/selection/calibration), 2,050,307 points, prevalence 0.0031 |
 | Training time | 229 s on 4 CPU cores |
 | Artifact | `models/risk_model.joblib` (requires scikit-learn 1.10.0) |
 
 ## Why this model
 * Tabular, heterogeneous, non-linear features → gradient-boosted trees are a strong, fast, well-understood choice [Friedman 2001].
 * Bootstrap over *scenarios* gives an ensemble whose spread is a cheap epistemic-uncertainty proxy.
-* Runs on a laptop CPU (median AI selection time in experiments ≈ 160 ms).
+* Runs on a laptop CPU (median AI selection time on the confirmatory set ≈ 173 ms).
 * A Gaussian process was considered but scales poorly to ~10⁶ training points; deep networks are unjustified for this data size and feature set.
 
 ## Model selection (validation, selection half)
@@ -29,7 +29,7 @@
 | hgb_large (selected) | 0.1482 | 0.9574 |
 | logistic regression (linear baseline) | 0.0048 | 0.7172 |
 
-## Held-out test performance (point level)
+## Development-test performance (point level)
 | Metric | Value |
 |---|---|
 | ROC-AUC | 0.9328 |
@@ -37,10 +37,12 @@
 | Brier score (calibrated / uncalibrated) | 0.00261 / 0.00262 |
 | Mean ensemble sd | 0.00130 |
 
-Point-level metrics are **not** evidence of clinical effectiveness; the deviation-level, equal-budget comparison in
-`docs/Validation_Report.md` is the primary endpoint.
+Point-level metrics are **not** evidence of clinical effectiveness. A high AUC on a rare label (prevalence about
+0.3 %) did not translate into better shift choices. The deviation-level, equal-budget comparison on the
+**confirmatory** set in `docs/Validation_Report.md` is the primary endpoint. There, AI-guided selection was **not**
+better than the fixed half-spacing shift.
 
-### Reliability (held-out test points)
+### Reliability (development-test points)
 | Predicted bin | n | mean predicted | observed frequency |
 |---|---|---|---|
 | 0.0-0.1 | 2039104 | 0.001 | 0.002 |
@@ -85,5 +87,9 @@ Residual-based features dominate; geometry and plan features contribute less. Sm
 * Probabilities are learned from the synthetic distribution (Gaussian hot/cold spots, 4–12 %, σ 1.5–14 mm,
   idealised detectors). They do not transfer to stripe-shaped deviations as well (stress test) and may not transfer to real errors.
 * Maximum predicted probability on the test set was below 0.7: the model rarely claims high confidence.
+* The recommendation status was inconclusive (`low_evidence` or `not_distinguishable`) in about 97 % of scenarios
+  (see Validation Report §5).
+* Development decisions were taken after viewing development-test results. The confirmatory set is the only
+  independent evaluation.
 * Ensemble spread underestimates total uncertainty (no model-misspecification term).
 * A low risk value is **not** evidence that no error exists.

@@ -1,5 +1,5 @@
 ### Mission
-Help medical physicists use an extra QA measurement where it is most informative — **detect the unseen, measure with confidence** — while being honest about what a sparse measurement cannot show.
+Investigate, openly and reproducibly, whether an extra QA measurement can be placed where it is most informative — **detect the unseen, measure with confidence** — while being honest about what a sparse measurement cannot show and about what our AI did not achieve.
 
 ### Intended users
 Medical physicists and QA researchers investigating detector-array sampling strategies. Educational use for medical-physics students is a side benefit, not the purpose.
@@ -12,7 +12,7 @@ Medical physicists and QA researchers investigating detector-array sampling stra
 5. Only **measured** flags count as findings.
 
 ### Development status
-Simulation-based research prototype (Technology Readiness: proof of concept in simulation). Trained and evaluated on synthetic data only. Not tested with real detectors or patient plans.
+Simulation-based research prototype (Technology Readiness: proof of concept in simulation). Trained and evaluated on synthetic data only. Not tested with real detectors or patient plans. In the pre-registered confirmatory evaluation, AI-guided selection was **not better** than the standard fixed half-spacing shift, and the AI was inconclusive in about 98 % of scenarios. The half-spacing shift remains the recommended default.
 
 ### Ethical and safety considerations
 * Not a medical device; not clinically validated; must not influence patient treatment.
@@ -23,4 +23,11 @@ Simulation-based research prototype (Technology Readiness: proof of concept in s
 * AI-assisted development: the code, documentation and media were produced with the help of an AI assistant (Claude) and reviewed through automated tests; third-party libraries are listed in `THIRD_PARTY_LICENSES.md`.
 
 ### Hackathon presentation summary
-DoseBlind AI is a reproducible simulation study plus interactive app. It trains a calibrated tree-ensemble to estimate where a missed dose deviation may remain after an array measurement, recommends one rigid array translation, and benchmarks this against single, random, fixed half-spacing and non-AI heuristic strategies under an equal measurement budget, reporting confidence intervals, a stress test and negative findings openly.
+DoseBlind AI is a reproducible simulation study with an interactive app.
+* It trains a calibrated tree ensemble to estimate where a missed dose deviation may remain after an array
+  measurement, and recommends one rigid array translation.
+* It benchmarks this against single, random, fixed half-spacing and non-AI heuristic strategies under an equal
+  measurement budget.
+* After a failed first version, it re-tested the frozen system on fresh, pre-registered data. The answer was a
+  **null result**: no measurable gain over the standard half-spacing shift. That result, the failed first version
+  and the stress test are reported openly.

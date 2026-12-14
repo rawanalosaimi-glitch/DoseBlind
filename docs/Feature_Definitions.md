@@ -22,4 +22,4 @@ measured residuals of valid detectors and the stated noise model**. None uses th
 | n_flags_local | flagged detectors (|r| ≥ τ) within 1.5 s | count |
 | spacing_mm, det_size_mm, noise_rel_pct, size_over_spacing | measurement-configuration descriptors | mm, mm, %, – |
 
-Permutation importance on held-out test points is reported in `models/training_report.json` and in the app (AI Analysis page).
+Permutation importance on development-test points is reported in `models/training_report.json` and in the app (AI Analysis page).

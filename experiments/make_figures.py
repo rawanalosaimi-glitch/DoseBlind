@@ -20,11 +20,13 @@ from experiments.common import ROOT, sample_config  # noqa: E402
 from simulation.core import Observation, detector_positions, make_scenario, measure  # noqa: E402
 
 OUT = os.path.join(ROOT, "results", "figures")
+SPLITNAME = {"confirm": "Confirmatory set (independent, primary)", "confirm_stress": "Confirmatory stress set (stripe deviations)",
+             "test": "Development-test set (NOT independent)", "stress": "Development stress set (NOT independent)"}
 NAMES = {"single": "Single\n(1 meas.)", "random": "Random\nshift", "fixed_half": "Half-spacing\nshift",
          "heuristic_geom": "Geometry\nheuristic", "heuristic_resid": "Residual\nheuristic", "ai": "AI-guided",
-         "oracle": "Oracle\n(not deployable)"}
+         "ai_gated": "AI-gated\npolicy", "oracle": "Oracle\n(not deploy.)"}
 COL = {"single": "#64748B", "random": "#94A3B8", "fixed_half": "#14B8A6", "heuristic_geom": "#0D9488",
-       "heuristic_resid": "#0F766E", "ai": "#06B6D4", "oracle": "#CBD5E1"}
+       "heuristic_resid": "#0F766E", "ai": "#06B6D4", "ai_gated": "#67E8F9", "oracle": "#CBD5E1"}
 NAVY = "#0B1426"
 
 plt.rcParams.update({"figure.dpi": 150, "font.size": 10, "axes.spines.top": False, "axes.spines.right": False,
@@ -49,11 +51,11 @@ def main():
     keys = list(NAMES)
 
     # Fig 1: sensitivity test & stress
-    fig, axs = plt.subplots(1, 2, figsize=(13, 4.6))
-    for ax, sp in zip(axs, ["test", "stress"]):
+    fig, axs = plt.subplots(1, 2, figsize=(15, 4.8))
+    for ax, sp in zip(axs, ["confirm", "confirm_stress"]):
         bars(ax, s[sp]["strategies"], "sensitivity", keys,
-             f"{'Held-out test' if sp == 'test' else 'Stress test (unseen stripe deviations)'}: "
-             f"deviation-level sensitivity\n(n = {s[sp]['n_deviations']} deviations, {s[sp]['n_scenarios']} scenarios; 95% bootstrap CI)")
+             f"{SPLITNAME[sp]}: deviation-level sensitivity\n"
+             f"(n = {s[sp]['n_deviations']} deviations, {s[sp]['n_scenarios']} scenarios; 95% cluster-bootstrap CI)")
         lo = min(v["sensitivity"][1] for v in s[sp]["strategies"].values())
         ax.set_ylim(max(0, lo - 0.08), 1.0)
         ax.set_ylabel("Sensitivity")
@@ -61,17 +63,17 @@ def main():
 
     # Fig 2: rescue rate
     k2 = [k for k in keys if k != "single"]
-    fig, axs = plt.subplots(1, 2, figsize=(13, 4.6))
-    for ax, sp in zip(axs, ["test", "stress"]):
+    fig, axs = plt.subplots(1, 2, figsize=(15, 4.8))
+    for ax, sp in zip(axs, ["confirm", "confirm_stress"]):
         bars(ax, s[sp]["strategies"], "rescue_rate_of_initially_missed", k2,
-             f"{'Held-out test' if sp == 'test' else 'Stress test'}: fraction of initially MISSED deviations\n"
+             f"{SPLITNAME[sp]}: fraction of initially MISSED deviations\n"
              "detected after ONE supplementary measurement (95% CI)")
         ax.set_ylim(0, 1.0); ax.set_ylabel("Rescue rate")
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig2_rescue_rate.png")); plt.close(fig)
 
     # Fig 3: stratified (test)
     fig, axs = plt.subplots(1, 3, figsize=(15, 4.4))
-    st = s["test"]["stratified_sensitivity"]
+    st = s["confirm"]["stratified_sensitivity"]
     for ax, col, lab in zip(axs, ["spacing_mm", "sigma_bin", "amp_bin"],
                             ["Detector spacing (mm)", "Deviation σ (mm)", "|Amplitude| (% of D_ref,max)"]):
         t = pd.DataFrame(st[col])
@@ -81,27 +83,57 @@ def main():
                     ls="--" if k == "oracle" else "-", label=NAMES[k].replace("\n", " "))
         ax.set_xticks(x, [f"{a}\n(n={n})" for a, n in zip(t[col], t["n_deviations"])], fontsize=8)
         ax.set_xlabel(lab); ax.set_ylabel("Sensitivity"); ax.set_ylim(0.4, 1.02)
-        ax.set_title(f"Held-out test: sensitivity by {lab.split(' (')[0].lower()}", fontsize=10)
+        ax.set_title(f"Confirmatory set: sensitivity by {lab.split(' (')[0].lower()}", fontsize=10)
     axs[0].legend(fontsize=7, loc="lower left")
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig3_stratified.png")); plt.close(fig)
 
-    # Fig 4: paired differences forest plot
-    fig, ax = plt.subplots(figsize=(9, 4.2))
+    # Fig 4: paired differences forest plot (cluster-aware p-values)
+    fig, ax = plt.subplots(figsize=(11, 6.2))
     rows = []
-    for sp in ["test", "stress"]:
-        for k, v in s[sp]["paired_ai_vs"].items():
-            if k.endswith("single"):
-                continue
-            rows.append((f"{'Test' if sp == 'test' else 'Stress'}: AI − {NAMES[k.replace('ai_minus_', '')].replace(chr(10), ' ')}",
-                         *v["sensitivity_difference"], v["mcnemar_exact_p"]))
-    for i, (lab, e, lo, hi, p) in enumerate(rows[::-1]):
-        ax.plot([lo, hi], [i, i], color="#0F172A"); ax.plot(e, i, "o", color=COL["ai"], ms=8)
-        ax.text(max(hi, 0) + 0.004, i, f"{e:+.3f}  (p={p:.2g})", va="center", fontsize=8)
+    short = {"confirm": "CONFIRM", "confirm_stress": "CONFIRM-stress", "test": "dev-test", "stress": "dev-stress"}
+    for sp in ["confirm", "confirm_stress", "test", "stress"]:
+        for k in ["ai_minus_fixed_half", "ai_minus_random", "ai_minus_heuristic_geom", "ai_gated_minus_fixed_half"]:
+            v = s[sp]["paired_ai_vs"][k]
+            a, b = k.split("_minus_")
+            lab = f"{short[sp]}: {NAMES[a].split(chr(10))[0]} − {NAMES[b].replace(chr(10), ' ')}"
+            rows.append((lab, *v["sensitivity_difference"], v["cluster_signflip_p"], sp.startswith("confirm")))
+    for i, (lab, e, lo, hi, p, conf) in enumerate(rows[::-1]):
+        c = "#0F172A" if conf else "#94A3B8"
+        ax.plot([lo, hi], [i, i], color=c); ax.plot(e, i, "o", color=COL["ai"] if conf else "#CBD5E1", ms=7, mec=c)
+        ax.text(max(hi, 0) + 0.004, i, f"{e:+.3f}  (p={p:.2g})", va="center", fontsize=8, color=c)
     ax.axvline(0, color="#EF4444", ls="--", lw=1)
+    ax.axhline(len(rows) / 2 - 0.5, color="#CBD5E1", lw=0.8)
     ax.set_yticks(range(len(rows)), [r[0] for r in rows[::-1]], fontsize=8)
-    ax.set_xlabel("Difference in deviation-level sensitivity (95% cluster-bootstrap CI)")
-    ax.set_title("Paired comparison: AI-guided minus alternative (same scenarios, same budget)", fontsize=10)
+    ax.set_xlabel("Difference in deviation-level sensitivity (95% cluster-bootstrap CI); p = scenario-level sign-flip test")
+    ax.set_title("Paired comparisons (same scenarios, same budget). Dark = confirmatory (independent); grey = development sets",
+                 fontsize=9.5)
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig4_paired_differences.png")); plt.close(fig)
+
+    # Fig 7: how often is the AI conclusive?
+    fig, axs = plt.subplots(1, 2, figsize=(14, 4.6))
+    sps = ["confirm", "confirm_stress", "test", "stress"]
+    stc = {"ok": "#06B6D4", "not_distinguishable": "#F59E0B", "low_evidence": "#64748B"}
+    bottom = np.zeros(len(sps))
+    for stt in ["ok", "not_distinguishable", "low_evidence"]:
+        vals = np.array([s[sp]["ai_status_analysis"]["by_status"][stt]["fraction_of_scenarios"] for sp in sps])
+        axs[0].bar(range(len(sps)), vals, bottom=bottom, color=stc[stt], label=stt, edgecolor=NAVY, lw=0.5)
+        for j, (b, v) in enumerate(zip(bottom, vals)):
+            n = s[sps[j]]["ai_status_analysis"]["by_status"][stt]["n_scenarios"]
+            axs[0].text(j, b + v / 2, f"{n}", ha="center", va="center", fontsize=8, color="white" if stt != "not_distinguishable" else "black")
+        bottom += vals
+    axs[0].set_xticks(range(len(sps)), [short[x] for x in sps], fontsize=8)
+    axs[0].set_ylabel("Fraction of scenarios"); axs[0].set_ylim(0, 1.18); axs[0].legend(fontsize=8, loc="upper center", ncol=3)
+    axs[0].set_title("AI recommendation status (numbers = scenarios).\nOnly 'ok' indicates a clear advantage over the half-spacing shift", fontsize=9.5)
+    sa = s["confirm"]["ai_status_analysis"]["by_status"]
+    labs = ["ok", "not_distinguishable", "low_evidence"]
+    w = 0.25
+    for j, k in enumerate(["fixed_half", "ai", "oracle"]):
+        vals = [sa[l]["rescue_rate"][k] or 0 for l in labs]
+        axs[1].bar(np.arange(3) + (j - 1) * w, vals, w, color=COL[k], edgecolor=NAVY, lw=0.5, label=NAMES[k].replace(chr(10), " "))
+    axs[1].set_xticks(range(3), [f"{l}\n({sa[l]['n_initially_missed']} initially missed dev.)" for l in labs], fontsize=8)
+    axs[1].set_ylim(0, 1); axs[1].set_ylabel("Rescue rate"); axs[1].legend(fontsize=8)
+    axs[1].set_title("Confirmatory set: rescue rate by AI status (small subgroups, exploratory)", fontsize=9.5)
+    fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig7_ai_status.png")); plt.close(fig)
 
     # Fig 5: calibration + importance
     tr = json.load(open(os.path.join(ROOT, "models", "training_report.json")))["test_pixel_metrics"]
@@ -113,12 +145,12 @@ def main():
     for r in rel:
         axs[0].annotate(f"n={r['n']}", (r["mean_pred"], r["obs_freq"]), fontsize=7, xytext=(4, -10), textcoords="offset points")
     axs[0].set_xlabel("Mean predicted probability (bin)"); axs[0].set_ylabel("Observed frequency")
-    axs[0].set_title(f"Reliability on held-out test points (Brier = {tr['brier_calibrated']:.4f}, "
+    axs[0].set_title(f"Reliability on development-test points (Brier = {tr['brier_calibrated']:.4f}, "
                      f"prevalence = {tr['prevalence']:.4f})", fontsize=10)
     imp = list(tr["permutation_importance_delta_AP"].items())[:10][::-1]
     axs[1].barh([k for k, _ in imp], [v for _, v in imp], color=COL["ai"])
     axs[1].set_xlabel("Drop in average precision when permuted")
-    axs[1].set_title("Permutation feature importance (held-out test points)", fontsize=10)
+    axs[1].set_title("Permutation feature importance (development-test points)", fontsize=10)
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig5_calibration_importance.png")); plt.close(fig)
 
     # Fig 6: illustrative example scenario where strategies disagree
@@ -172,7 +204,7 @@ def example_figure(i, path, note="", split="test"):
     plt.colorbar(sc, ax=axs[3], fraction=0.046, label="risk-weighted coverage J(t)")
     for a in axs[:3]:
         a.set_xlim(-55, 55); a.set_ylim(-55, 55); a.set_xlabel("x (mm)"); a.set_ylabel("y (mm)")
-    fig.suptitle(f"Synthetic held-out scenario #{i}. {note}", fontsize=9, y=0.02)
+    fig.suptitle(f"Synthetic development-test scenario #{i}. {note}", fontsize=9, y=0.02)
     fig.tight_layout(rect=(0, 0.04, 1, 1)); fig.savefig(path); plt.close(fig)
 
 

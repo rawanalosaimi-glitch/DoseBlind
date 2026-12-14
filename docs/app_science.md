@@ -24,20 +24,35 @@ residuals and their noise-normalised size, local flags, array configuration). Pr
 isotonic regression on held-out validation scenarios. The spread across ensemble members is shown as an
 uncertainty proxy. A transparent optimiser then ranks every feasible whole-array translation by risk-weighted coverage.
 
+### What the pre-registered evaluation found
+* The first evaluation set was re-used while a failed first version was being fixed, so it was no longer
+  independent. The model and code were therefore frozen, a protocol was committed (`docs/Confirmatory_Protocol.md`),
+  and the frozen system was evaluated **once** on 600 fresh scenarios and 200 fresh stress scenarios.
+* **Result: AI-guided selection was not better than the fixed half-spacing shift.** Sensitivity was 0.906 vs 0.907,
+  a difference of −0.001 (95 % CI −0.012 to +0.010), scenario-level p = 1.0. No statistically significant difference
+  was demonstrated. Non-significance alone does not prove equivalence. The CI lies inside a pre-specified,
+  arbitrary ±2-point margin, which means the AI added no measurable benefit.
+* The AI reported an inconclusive status in 586 of 600 confirmatory scenarios (98 %).
+* An apparent advantage over random shifts on the earlier, non-independent set did not replicate.
+* Statistical inference uses the **scenario** as the unit (sign-flip test, clustered McNemar test), because
+  deviations in one scenario share one shift and are not independent.
+
 ### Prior art (short)
 Fixed half-spacing shifted-and-merged measurements are an established way to double sampling density
 (e.g. seven29/OCTAVIUS, MapCHECK 2, MatriXX studies). ML in patient-specific QA mostly predicts passing rates, and
-recent abstracts reconstruct super-resolved dose from sparse arrays. DoseBlind AI instead recommends **where** to
-place one extra physical measurement. Our search was limited and we make **no novelty or patent claim**.
+recent abstracts reconstruct super-resolved dose from sparse arrays. DoseBlind AI instead asks **where** to
+place one extra physical measurement. Within our limited search we did not find that specific approach, but this
+does not establish novelty. We make **no novelty or patent claim**.
 See `docs/Literature_Review.md` and `docs/Novelty_and_Prior_Art_Matrix.md` for verified references.
 
-### Key references (DOIs resolved 2026-12-14)
+### Key references (DOIs re-resolved 2026-12-14; full texts not read)
 * Miften M, et al. AAPM TG-218. *Med Phys* 2018;45:e53–e83. doi:10.1002/mp.12810
 * Low DA, et al. Gamma evaluation. *Med Phys* 1998;25:656–661. doi:10.1118/1.598248
 * Nelms BE, et al. Planar passing rates vs. clinical errors. *Med Phys* 2011;38:1037–1044. doi:10.1118/1.3544657
 * Keeling VP, et al. PDP vs. MapCHECK 2 resolution. *JACMP* 2014;15:4457. doi:10.1120/jacmp.v15i1.4457
 * Poppe B, et al. 2-D ion-chamber arrays. *Med Phys* 2006;33:1005–1015. doi:10.1118/1.2179167
 * Valdes G, et al. Virtual IMRT QA with ML. *Med Phys* 2016;43:4323–4334. doi:10.1118/1.4953835
+* Durkalski VL, et al. Analysis of clustered matched-pair data. *Stat Med* 2003;22:2417–2428. doi:10.1002/sim.1438
 
 ### Scientific limitations
 2-D only; synthetic fields and Gaussian deviations; idealised detector response (no energy/angular dependence,
@@ -47,6 +62,8 @@ reflect the synthetic training distribution and may not transfer to clinical err
 ### Future clinical validation requirements
 1. Phantom studies with a real array and deliberately introduced, known delivery errors.
 2. Retrospective analysis of clinical QA measurements (with institutional approval).
-3. Prospective comparison against fixed half-spacing shifts under equal time budget.
-4. Detector-specific models (real geometry, response, noise) and positioning-error tolerance.
-5. Quality-management and regulatory assessment before any clinical use.
+3. Before any of this: a better risk signal, because in simulation the current model does not beat the fixed
+   half-spacing shift.
+4. Prospective comparison against fixed half-spacing shifts under equal time budget.
+5. Detector-specific models (real geometry, response, noise) and positioning-error tolerance.
+6. Quality-management and regulatory assessment before any clinical use.

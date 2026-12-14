@@ -22,5 +22,18 @@
 | 18 | UI fixes after visual review: two-row button layout (labels were truncated), legend overlap, ground-truth colour range, risk-map title wording | re-captured |
 | 19 | Report, deck, video, Devpost texts, Arabic docs, START_HERE.pdf, packaging | see `FINAL_SUBMISSION_READY/` |
 
+
+## Final correction pass (same day, after user review)
+| Step | Action | Outcome |
+|---|---|---|
+| 20 | DoseBlind AI separated from the ALARAD repository: the unpushed local commit was undone there (ALARAD restored to its remote state), and DoseBlind AI became its own git repository `DoseBlind-AI` | ALARAD unchanged |
+| 21 | Independence review | Development-test set judged **not independent**: it was used in v1 and in the quick check (step 10) |
+| 22 | Statistics review | Per-deviation McNemar ignores clustering → added the scenario-level sign-flip test, the clustered McNemar test (Durkalski 2003) and Holm adjustment; added the pre-specified `ai_gated` policy and the status analysis |
+| 23 | 6 + 3-scenario code smoke test ran by mistake on the first choice of confirmatory seeds (4e6/5e6) | Output discarded without inspection; confirmatory seeds moved to 6e6/7e6 |
+| 24 | Protocol `docs/Confirmatory_Protocol.md` committed (git) **before** generating confirmatory data | commit `12ba6e1` |
+| 25 | `python -m experiments.run_experiments` (all 4 sets, executed once) | 210 s; development-test sensitivities reproduced exactly; confirmatory: AI 0.906 vs half-shift 0.907 (Δ −0.001, p = 1.0); AI vs random not replicated (p = 0.28) |
+| 26 | References re-verified (doi.org; search engine); prior-art search re-run | 15/15 DOIs resolve; 3 [Known] items confirmed; 3 references added |
+| 27 | All documents, app, figures, report, deck, gallery, Devpost texts and Arabic documents regenerated; short narrated video added (Piper TTS); Streamlit Cloud deployment prepared | see `FINAL_SUBMISSION_READY/` |
+
 AI-assisted development: all code and documents in this repository were produced in this session by an AI coding
 assistant (Claude) acting on the user's instructions, and verified through the automated tests and checks listed here.

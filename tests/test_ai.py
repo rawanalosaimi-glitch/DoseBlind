@@ -129,3 +129,17 @@ def test_ai_gated_falls_back_to_half_shift():
             assert g.shift == a.shift
         else:
             assert g.shift == recommend(o, "fixed_half").shift
+
+
+def test_cluster_tests_known_values():
+    """Clustered McNemar (Durkalski 2003) and sign-flip test on a hand-checkable example."""
+    import pandas as pd
+    from experiments.run_experiments import cluster_tests
+    # scenario 0: A-only x2 (d=+2); scenario 1: A-only x1 (d=+1); scenario 2: B-only x1 (d=-1); scenario 3: concordant
+    dv = pd.DataFrame({"scenario": [0, 0, 1, 2, 3], "a": [1, 1, 1, 0, 1], "b": [0, 0, 0, 1, 1]})
+    r = cluster_tests(dv, "a", "b", seed=1, n_perm=40_000)
+    assert abs(r["clustered_mcnemar_chi2"] - (2 ** 2) / (4 + 1 + 1)) < 1e-12
+    assert r["n_scenarios_with_discordance"] == 3
+    assert r["n_scenarios_with_more_than_one_discordant_deviation"] == 1
+    # exact sign-flip p: 8 sign patterns of (2,1,-1); |sum| >= 2 for (2,1,-1)->2,(2,-1,-1)->0,(2,1,1)->4,(2,-1,1)->2 and mirrors -> 6/8
+    assert abs(r["cluster_signflip_p"] - 0.75) < 0.02

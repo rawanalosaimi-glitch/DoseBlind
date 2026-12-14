@@ -14,6 +14,7 @@
 | AC10 | App workflow (all 8 buttons / 6 pages) runs without exceptions | `test_streamlit_app_smoke`, `test_export_zip_contents` |
 | AC11 | Primary endpoint: deviation-level sensitivity on held-out test, AI vs. every non-oracle baseline, reported with 95 % CI and McNemar p — **whatever the direction of the result** | `results/summary_metrics.json`, `docs/Validation_Report.md` |
 | AC12 | Generalisation reported on a stress test with an unseen deviation shape | same |
+| AC13 | *(added in the final correction pass, before the confirmatory data existed)* Primary inference on an independent, pre-registered confirmatory set with scenario-level tests; non-significance never reported as equivalence | `docs/Confirmatory_Protocol.md`, git history |
 
 Success of the *software* is AC1–AC10. AC11–AC12 are reporting requirements, not targets: a negative result is
 an acceptable, reportable outcome.

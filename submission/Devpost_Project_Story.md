@@ -12,46 +12,59 @@ An interactive Streamlit app lets you run the full workflow: Generate Scenario �
 
 ## How we built it
 - **Python, NumPy, SciPy** for the dose model, detector area-averaging (sub-sampled integration), noise and the evaluation logic.
-- **scikit-learn** `HistGradientBoostingClassifier` (5-member bootstrap ensemble) with isotonic calibration. 19 features: distance to the nearest detector, plan gradient and curvature, nearby residuals and their noise-normalised size, and local flags.
-- **Fair experiments:** 800 training, 200 validation and 600 held-out test scenarios, split by whole scenario. Model selection and calibration used only validation data. We compared six strategies with the **same budget** (one supplementary measurement): random shift, the standard half-spacing shift, two non-AI heuristics, and AI-guided. A ground-truth "oracle" is shown as a non-deployable upper bound. A 200-scenario **stress test** used stripe-shaped errors that the model never saw in training.
-- **Statistics:** cluster-bootstrap 95% confidence intervals and exact McNemar tests on paired outcomes.
-- **Streamlit + Plotly** for the dashboard, **pytest** (43 tests, including leakage checks and a headless app walkthrough), and Matplotlib for figures.
+- **scikit-learn** `HistGradientBoostingClassifier` (5-member bootstrap ensemble) with isotonic calibration. It uses 19 features: distance to the nearest detector, plan gradient and curvature, nearby residuals and their noise-normalised size, and local flags.
+- **Fair experiments.**
+  - Data: 800 training and 200 validation scenarios, split by whole scenario. Model selection and calibration used only validation data.
+  - Strategies, all with the **same budget** of one supplementary measurement: random shift, the standard half-spacing shift, two non-AI heuristics, AI-guided, and a conservative "AI-gated" policy.
+  - A ground-truth "oracle" is shown as a non-deployable upper bound.
+- **A pre-registered confirmatory test.** Our first test set had been used while we fixed a failed first version, so it was no longer independent. We therefore froze the model and code. Before generating any new data, we committed a written protocol to git: primary endpoint, statistical test and decision rules. We then evaluated **once** on 600 fresh scenarios plus 200 stress scenarios with stripe-shaped errors the model never saw.
+- **Statistics:**
+  - Cluster-bootstrap 95% confidence intervals.
+  - **Scenario-level** paired tests: a sign-flip randomisation test and a clustered McNemar test. Several deviations in one scenario share one shift, so the ordinary McNemar independence assumption does not hold.
+  - Holm adjustment for secondary comparisons.
+- **Streamlit + Plotly** for the dashboard, **pytest** for the tests (including leakage checks and a headless app walkthrough), and Matplotlib for figures.
 
-## Results (synthetic data)
-On the 600-scenario held-out test set (878 hidden deviations):
+## Results (synthetic data, pre-registered confirmatory set)
+600 independent scenarios with 938 hidden deviations:
 
 | Strategy | Measurements | Sensitivity [95% CI] |
 |---|---|---|
-| Single measurement | 1 | 0.813 [0.788, 0.840] |
-| Random shift | 2 | 0.877 [0.854, 0.901] |
-| Half-spacing shift (standard) | 2 | 0.900 [0.879, 0.919] |
-| **AI-guided shift** | 2 | **0.908 [0.886, 0.927]** |
-| Oracle (not deployable) | 2 | 0.933 [0.916, 0.949] |
+| Single measurement | 1 | 0.830 [0.806, 0.854] |
+| Random shift | 2 | 0.897 [0.876, 0.916] |
+| Half-spacing shift (standard) | 2 | 0.907 [0.888, 0.926] |
+| AI-guided shift | 2 | 0.906 [0.888, 0.924] |
+| AI-gated policy | 2 | 0.912 [0.893, 0.927] |
+| Oracle (not deployable) | 2 | 0.947 [0.931, 0.961] |
 
-- Any second measurement helped a lot. AI-guided was **significantly better than a random shift** (+0.031, p < 0.001).
-- Compared with the standard half-spacing shift, AI-guided was slightly better (+0.008), but **this difference was not statistically significant** (95% CI −0.005 to +0.021, p = 0.28).
-- On the stress test with unseen stripe-shaped errors, the half-spacing shift was slightly better than AI (0.895 vs 0.883, not significant). This shows a real generalisation limit.
-- Error-free control scenarios rarely produced false alarms (≤ 2% of controls on the test set).
+- **Any second measurement helped a lot**: sensitivity rose from 0.830 to about 0.90.
+- **AI-guided was not better than the standard half-spacing shift.** The difference was −0.001 (95% CI −0.012 to +0.010, scenario-level p = 1.0). No statistically significant difference was demonstrated. Non-significance alone does not prove equivalence. Our pre-specified ±2-percentage-point margin is arbitrary, and the whole interval lies within it. The honest reading is that **the AI added no measurable benefit**.
+- **The AI was inconclusive in 586 of 600 scenarios (98%).** It reported either that it saw no evidence of a missed deviation, or that its preferred shift was not clearly better than the standard one. This is transparent, but it means the model rarely has actionable information.
+- **An earlier advantage did not replicate.** On our earlier, non-independent test set, AI looked significantly better than a random shift (+0.031). On the fresh data that advantage shrank to +0.010 and was not significant (p = 0.28). This is why we report the confirmatory set as the primary evidence.
+- **Unseen stripe-shaped errors:** the half-spacing shift (0.869) was numerically better than AI (0.838, p = 0.10).
+- **Few false alarms:** error-free control scenarios rarely produced them (at most 2% of controls).
+- **Headroom:** the oracle shows that a perfect risk map could gain about 4 percentage points with the same single shift. Our model captured none of that gap on independent data.
 
 ## Challenges we ran into
-- **Our first version failed, and we kept the record.** In run 1 the model learned to predict *any* deviation. That made it point the extra measurement at errors that were **already flagged**, so it did worse than the half-spacing shift. We redefined the target as the risk of a deviation that was *missed*, which is the real question. Run 1 also used noise that was too high relative to the 3% action threshold, causing about 40% false alarms on error-free cases. Both runs are documented.
+- **Our first version failed, and we kept the record.** In run 1 the model learned to predict *any* deviation. That made it point the extra measurement at errors that were **already flagged**, so it did worse than the half-spacing shift. We redefined the target as the risk of a deviation that was *missed*, which is the real question. Run 1 also used noise that was too high relative to the 3% action threshold, causing about 40% false alarms on error-free cases. Both runs are documented. Fixing these problems after looking at the test set made that test set non-independent. We dealt with this by pre-registering a fresh confirmatory evaluation, and it turned the apparent advantage into a null result.
 - Keeping ground truth strictly separate from the AI, and making the comparison fair under an equal measurement budget.
 - Defining "detected" in a spatially meaningful way rather than using pixel accuracy.
 
 ## Accomplishments that we're proud of
-- A complete, reproducible pipeline with one command each for training, experiments, figures and tests, plus a clean-install check.
-- An honest evaluation that includes a negative first result, a stress test, an oracle upper bound and non-significant findings.
+- A complete, reproducible pipeline with one command each for training, experiments, figures and tests, plus a clean-install check. The development-test results were reproduced exactly on re-run.
+- An honest, pre-registered evaluation that reports a **null result** against the standard method, a failed first version, a stress test and an oracle upper bound.
 - An app that never presents AI risk as a finding: only measured flags count, and the model can say "inconclusive."
 
 ## What we learned
-- Sparse sampling is a real, quantifiable blind spot. In our simulation, one measurement missed about 19% of injected deviations, and about 53% of the smallest ones (σ 1.5–2.5 mm).
-- A simple, well-chosen baseline (the half-spacing shift) is hard to beat. AI must be tested against it, not only against doing nothing.
-- The *target* of a model matters as much as the model itself.
+- **Sparse sampling is a real, quantifiable blind spot.** On the confirmatory set, one measurement missed 17% of injected deviations, and 46% of the smallest ones (σ 1.5–2.5 mm).
+- **A simple, well-chosen baseline is hard to beat.** The half-spacing shift was as good as our AI. AI must be tested against such baselines, not only against doing nothing.
+- **A good point-level model is not a good decision.** Test AUC was 0.93, yet the shift choices did not improve.
+- **Re-using a test set while fixing a model inflates results.** Pre-registration and fresh data are cheap in simulation, and they changed our conclusion.
 
 ## What's next for DoseBlind AI
-1. Phantom experiments with a real detector array and deliberately introduced errors.
-2. Realistic detector geometries and response models, and MLC-type error models in training.
-3. Multi-step adaptive measurement and gamma-based analysis.
-4. Retrospective evaluation on clinical QA data with institutional approval, before any prospective study.
+1. Find out whether *any* observable signal can beat the half-spacing shift. The oracle gap suggests there is room, but our features did not capture it.
+2. Phantom experiments with a real detector array and deliberately introduced errors.
+3. Realistic detector geometries and response models, and MLC-type error models in training.
+4. Multi-step adaptive measurement and gamma-based analysis.
+5. Retrospective evaluation on clinical QA data with institutional approval, before any prospective study.
 
-**Disclaimers:** All data are synthetic. DoseBlind AI is not a medical device and is not clinically validated. Our literature search was limited, and we make no novelty or patent claims. This project was developed with the help of an AI coding assistant (Claude). All results were produced by the included code and can be reproduced.
+**Disclaimers:** All data are synthetic. DoseBlind AI is not a medical device and is not clinically validated. Our literature search was limited, and we make no novelty or patent claims. Fixed shifted-array measurements and AI reconstruction from sparse arrays already exist. This project was developed with the help of an AI coding assistant (Claude). All results were produced by the included code and can be reproduced.

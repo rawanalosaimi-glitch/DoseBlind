@@ -9,7 +9,17 @@
    drift, collimator rotation, set-up errors) differ. The stripe stress test shows the learned risk transfers
    imperfectly; the fixed half-spacing shift was numerically better there.
 5. **Flag rule.** A pure dose-difference threshold (3 % of D_ref,max, 10 % low-dose cut) instead of gamma analysis.
-6. **Main result is not statistically significant** against the fixed half-spacing shift on the held-out test set.
+6. **No benefit over the standard method.** On the pre-registered confirmatory set, AI-guided selection was not
+   better than the fixed half-spacing shift (Δ −0.001, 95 % CI −0.012 to +0.010). Non-significance does not by itself
+   establish equivalence. Within an arbitrary, pre-specified ±2-point margin the AI added no measurable benefit.
+6a. **Mostly inconclusive.** The AI reported `low_evidence` or `not_distinguishable` in 586/600 confirmatory and
+   581/600 development-test scenarios. In practice it rarely carries actionable information. The `ok` subgroup
+   (14 scenarios) is too small to support claims, and its direction reversed on the stress set.
+6b. **Development-test set not independent.** The v2 design was revised after viewing v1 results and a quick check
+   on the same seeds. Its numbers are optimistically biased: the AI's advantage over random shifts did not replicate
+   on confirmatory data. Only the confirmatory sets are independent, and they come from the same simulator.
+6c. **Clustered outcomes.** Deviations in a scenario share one shift. Inference therefore uses scenario-level tests.
+   The per-deviation McNemar p-values are shown for reference only.
 7. **Calibration** reflects the synthetic distribution; ensemble spread underestimates total uncertainty.
 8. **Detection matching** uses a footprint at τ/2 and an attribution radius of a/2 + 1 mm — a reasonable but
    arbitrary choice; other definitions would change absolute numbers.
@@ -19,7 +29,9 @@
 ## Software
 1. The trained model file requires the pinned scikit-learn version (1.10.0) to load.
 2. Streamlit app is single-user and stateless across sessions; no authentication (none needed: no real data).
-3. Demo video is composed from real app screenshots (screen recording was not possible in the build environment) and has no voice narration.
+3. Demo videos are composed from real app screenshots, because screen recording was not possible in the build
+   environment. The short (<2 min) video has synthetic English narration (Piper TTS, LibriTTS voice, CC BY 4.0). The
+   original longer video has no narration, and its numbers come from the non-independent development-test set.
 4. Not deployed publicly (requires the user's own account).
 
 ## Regulatory / clinical

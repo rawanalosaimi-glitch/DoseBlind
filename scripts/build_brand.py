@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 M = ROOT / "media"
 MARK = (M / "logo" / "doseblind_mark.svg").read_text()
 S = json.loads((ROOT / "results" / "summary_metrics.json").read_text())
-T = S["test"]["strategies"]
+T = S["confirm"]["strategies"]   # pre-registered confirmatory set (primary)
 
 CSS = """
 *{box-sizing:border-box;margin:0;padding:0}
@@ -76,7 +76,7 @@ def render(pw, html, w, h, out, transparent=False):
 
 def main():
     single, half, ai = (T[k]["sensitivity"][0] for k in ("single", "fixed_half", "ai"))
-    pai = S["test"]["paired_ai_vs"]["ai_minus_fixed_half"]
+    pai = S["confirm"]["paired_ai_vs"]["ai_minus_fixed_half"]
     with sync_playwright() as pw:
         # --- logos
         for px in (1024, 512, 64):
@@ -99,8 +99,8 @@ def main():
           <div style='margin-top:120px'>{wordmark(92, False)}</div>
           <h1 style='font-size:44px;margin-top:60px;max-width:760px;line-height:1.2'>Where should the <span class='cy'>next</span> QA
           measurement go?</h1>
-          <p style='font-size:27px;margin-top:26px;max-width:740px;line-height:1.45;color:#CBD5E1'>A calibrated AI risk map
-          recommends one supplementary detector-array shift to catch dose deviations hidden between detectors.</p>
+          <p style='font-size:27px;margin-top:26px;max-width:740px;line-height:1.45;color:#CBD5E1'>Can a calibrated AI risk map
+          choose a better supplementary detector-array shift than the standard one? A pre-registered simulation study with an honest answer.</p>
           <div style='margin-top:46px'><span class='tag'>Radiotherapy QA research prototype · synthetic data</span></div>
           <div class='label'>Concept illustration</div></div>"""
         render(pw, th, 1500, 1000, M / "thumbnail" / "doseblind_thumbnail_1500x1000.png")
@@ -108,7 +108,7 @@ def main():
         bn = f"""<div class='bg' style='width:1920px;height:640px;padding:70px 90px;position:relative'>
           <div style='position:absolute;right:120px;top:60px'>{grid_svg(520, 520, True)}</div>
           <div style='margin-top:80px'>{wordmark(100)}</div>
-          <p style='font-size:30px;margin-top:40px;color:#CBD5E1'>AI-guided adaptive measurement strategy for radiotherapy quality assurance</p></div>"""
+          <p style='font-size:30px;margin-top:40px;color:#CBD5E1'>Simulation study of AI-guided adaptive measurement for radiotherapy quality assurance</p></div>"""
         render(pw, bn, 1920, 640, M / "thumbnail" / "doseblind_banner_1920x640.png")
         # --- problem infographic
         pr = f"""<div class='bg' style='width:1500px;height:1000px;padding:60px 70px;position:relative'>
@@ -121,8 +121,8 @@ def main():
               <p><b class='cy'>2 · Area averaging.</b> Each detector averages over its sensitive area, smoothing sharp peaks.</p><br>
               <p><b class='rd'>3 · Blind spots.</b> A small hot or cold spot between detectors can produce no flag at all.</p><br>
               <p class='mu' style='font-size:24px'>In our simulation, a single measurement detected
-              <b style='color:#F0FDFF'>{single*100:.1f}%</b> of injected deviations on the held-out test set
-              and only <b style='color:#F0FDFF'>{S['stress']['strategies']['single']['sensitivity'][0]*100:.1f}%</b> of the unseen stripe-shaped deviations in the stress test.</p>
+              <b style='color:#F0FDFF'>{single*100:.1f}%</b> of injected deviations on the independent confirmatory set
+              and only <b style='color:#F0FDFF'>{S['confirm_stress']['strategies']['single']['sensitivity'][0]*100:.1f}%</b> of the unseen stripe-shaped deviations in the confirmatory stress set.</p>
             </div></div>
           <div class='label'>Concept illustration · numbers from DoseBlind AI synthetic experiments</div></div>"""
         render(pw, pr, 1500, 1000, M / "infographics" / "infographic_problem.png")
@@ -135,14 +135,14 @@ def main():
                         f"<div style='font-size:30px;font-weight:700;margin:8px 0 12px'>{a}</div>"
                         f"<div style='font-size:22px;line-height:1.45;color:#CBD5E1'>{b}</div></div>" for i, (a, b) in enumerate(steps))
         so = f"""<div class='bg' style='width:1500px;height:1000px;padding:60px 70px;position:relative'>
-          <div class='tag'>Our approach</div>
-          <h1 style='font-size:52px;margin-top:22px'>Put the extra measurement <span class='cy'>where it is most informative</span></h1>
+          <div class='tag'>What we tested</div>
+          <h1 style='font-size:52px;margin-top:22px'>Can AI put the extra measurement <span class='cy'>where it is most informative?</span></h1>
           <div style='display:flex;gap:24px;margin-top:50px'>{cards}</div>
           <div class='card' style='margin-top:36px;font-size:24px;line-height:1.5'>
-            Held-out synthetic test (600 scenarios, 878 deviations), equal budget of one supplementary measurement:
-            sensitivity <b>{single:.3f}</b> (single) → <b>{half:.3f}</b> (fixed half-spacing shift) → <b class='cy'>{ai:.3f}</b> (AI-guided).
-            AI − half-shift = {pai['sensitivity_difference'][0]:+.3f} (95% CI {pai['sensitivity_difference'][1]:+.3f} to {pai['sensitivity_difference'][2]:+.3f};
-            not statistically significant).</div>
+            Pre-registered confirmatory set (600 independent scenarios, {S['confirm']['n_deviations']} deviations), equal budget:
+            sensitivity <b>{single:.3f}</b> (single) → <b>{half:.3f}</b> (fixed half-spacing shift) vs <b class='cy'>{ai:.3f}</b> (AI-guided).
+            AI − half-shift = {pai['sensitivity_difference'][0]:+.3f} (95% CI {pai['sensitivity_difference'][1]:+.3f} to {pai['sensitivity_difference'][2]:+.3f}).
+            <b>Answer: AI was not better than the standard shift.</b></div>
           <div class='label'>Concept illustration · results from results/summary_metrics.json</div></div>"""
         render(pw, so, 1500, 1000, M / "infographics" / "infographic_solution.png")
         # --- architecture
@@ -159,10 +159,10 @@ def main():
             {box('ai/features.py', '19 observable features per grid point', '#22D3EE')}
             {box('ai/model.py', '5× HistGradientBoosting ensemble + isotonic calibration', '#22D3EE')}
             {box('ai/selection.py', 'risk-weighted coverage over feasible array shifts; status ok / inconclusive', '#22D3EE')}
-            {box('experiments/', 'train_model · run_experiments · make_figures · posthoc', '#F59E0B')}
+            {box('experiments/', 'train_model · run_experiments (dev + pre-registered confirmatory) · make_figures', '#F59E0B')}
             {box('results/', 'CSV · summary_metrics.json · figures · config', '#F59E0B')}
             {box('app/streamlit_app.py', '6-page interactive Streamlit + Plotly dashboard', '#14B8A6')}
-            {box('tests/', '43 pytest tests incl. leakage & app workflow', '#14B8A6')}
+            {box('tests/', '45 pytest tests incl. leakage & app workflow', '#14B8A6')}
             {box('models/risk_model.joblib', 'trained model + training_report.json', '#14B8A6')}
           </div>
           <p style='font-size:22px;margin-top:40px;color:#CBD5E1;line-height:1.5'>Data flow: plan → simulated delivery (hidden) →

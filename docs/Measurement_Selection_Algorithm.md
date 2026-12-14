@@ -12,6 +12,7 @@ is periodic, [0, s)² contains every distinct sampling pattern. Equal budget: on
 | heuristic_geom | (g/s)·(1 + ‖∇D_ref‖ / median gradient) | no | no |
 | heuristic_resid | heuristic_geom · (1 + |IDW residual| / τ) | yes | no |
 | **ai** | p(x) + 0.01·g/s, p = calibrated ensemble probability of an *undetected* out-of-tolerance deviation | yes | **yes** |
+| ai_gated | uses the `ai` shift t* only if its status is `ok`, otherwise the half-spacing shift (pre-specified in `Confirmatory_Protocol.md`) | yes | **yes** |
 | oracle | 1[|δ(x)| ≥ τ] (ground truth) — **evaluation-only upper bound, not deployable** | – | – |
 
 **Kernel.** K_t(x) = exp(−d_t(x)²/2ρ²), ρ = 2 mm + a/2, d_t computed analytically from the lattice periodicity.
@@ -21,8 +22,10 @@ is periodic, [0, s)² contains every distinct sampling pattern. Equal budget: on
 * `not_distinguishable` if J(t*) / J(half-shift) < 1.05 — not clearly better than the standard shift;
 * `ok` otherwise.
 The status is shown in the app; the experiment still executes t* so that all strategies are evaluated identically,
-and the distribution of statuses is reported.
+and the distribution of statuses is reported. On the confirmatory set the status was inconclusive in 586/600
+scenarios (see `Validation_Report.md` §5). `ai_gated` is the conservative way to act on the status.
 
 **Why the trained model is separate from the optimiser.** The optimiser (risk-weighted coverage) is a transparent,
 deterministic rule. The *learned* part is p(x); the ablation (`heuristic_geom`, `heuristic_resid` vs `ai`) isolates
-whether learning p(x) adds value over hand-crafted weights with the same optimiser.
+whether learning p(x) adds value over hand-crafted weights with the same optimiser. On the confirmatory set it did
+not: AI 0.906, geometry heuristic 0.908, residual heuristic 0.904.

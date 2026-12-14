@@ -1,1 +1,1 @@
-AI-guided radiotherapy QA prototype: a calibrated risk model recommends one detector-array shift to catch dose errors hidden between detectors. Tested on 800 synthetic scenarios.
+Can AI choose where to take one extra radiotherapy QA measurement? We built and pre-registered a fair test on synthetic data. Honest answer: not better than the standard shift.

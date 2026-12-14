@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 .pytest_cache/
 media/video_frames/
+media/video_frames_short/

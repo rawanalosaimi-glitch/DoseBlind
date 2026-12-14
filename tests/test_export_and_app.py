@@ -14,7 +14,7 @@ def test_results_files_consistent():
     import pandas as pd
     s = json.loads(sm.read_text())
     df = pd.read_csv(csv)
-    for split in ("test", "stress"):
+    for split in ("test", "stress", "confirm", "confirm_stress"):
         d = df[df.split == split]
         assert s[split]["n_scenarios"] == d.scenario.nunique()
         for st, v in s[split]["strategies"].items():

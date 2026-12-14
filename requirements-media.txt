@@ -2,3 +2,4 @@
 python-pptx==1.0.2
 pillow==13.0.0.post1
 playwright
+piper-tts==1.9.1   # narration of the short demo video; voice model downloaded separately (see scripts/build_video_short.py)

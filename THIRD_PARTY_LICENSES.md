@@ -12,6 +12,8 @@
 | FFmpeg | video encoding (build only) | LGPL/GPL |
 | Pillow | image composition (build only) | MIT-CMU (HPND) |
 | python-pptx | pitch deck (build only) | MIT |
+| Piper TTS (`piper-tts` 1.9.1, OHF-Voice/piper1-gpl) | synthetic narration of the short demo video (build only; not distributed) | GPL-3.0-or-later |
+| Piper voice `en-us-libritts-high` (rhasspy/piper release v0.0.2) | narration voice; trained on LibriTTS (openslr.org/60) | dataset CC BY 4.0 (attribution: LibriTTS, Zen et al. 2019) |
 | Inter font | graphics | SIL Open Font License 1.1 |
 | Noto Naskh Arabic, Cairo fonts | Arabic PDFs | SIL Open Font License 1.1 |
 
