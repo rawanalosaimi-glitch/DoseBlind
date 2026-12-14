@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:08,000
+Hi! This is DoseBlind AI. Our question: after a QA measurement, where should the next detector-array measurement go?
+
+2
+00:00:08,000 --> 00:00:21,000
+Detector arrays only see dose where detectors are. In our simulation, one measurement caught 81% of hidden hot and cold spots; small ones between detectors were often missed.
+
+3
+00:00:21,000 --> 00:00:33,000
+DoseBlind AI estimates where a deviation may still be hidden, then recommends one shift of the whole array for a supplementary measurement.
+
+4
+00:00:33,000 --> 00:00:43,000
+This is the working app. I choose the field type, detector spacing and size, noise level, and the hidden errors.
+
+5
+00:00:43,000 --> 00:00:55,000
+I generate a scenario and run the initial measurement. Each detector reading is compared with the expected value from the plan. One detector is flagged.
+
+6
+00:00:55,000 --> 00:01:09,000
+The trained model builds a risk map using only what a physicist would know: the plan, the geometry and the residuals. It then ranks every possible array shift and recommends one.
+
+7
+00:01:09,000 --> 00:01:21,000
+After the supplementary measurement, we compare strategies. In this illustrative scenario the AI-guided shift found both deviations; the half-spacing shift found one.
+
+8
+00:01:21,000 --> 00:01:31,000
+The ground truth is shown only for teaching. It is isolated in the code and never used by the AI — we test this automatically.
+
+9
+00:01:31,000 --> 00:01:40,000
+The AI Analysis page shows the candidate ranking, the input features and an uncertainty status. When evidence is weak, it says so.
+
+10
+00:01:40,000 --> 00:01:55,000
+We tested on 600 held-out scenarios with equal budgets. Sensitivity rose from 0.81 with one measurement to 0.90 with the standard half-spacing shift and 0.908 with AI guidance.
+
+11
+00:01:55,000 --> 00:02:06,000
+AI clearly beat random shifts, but its advantage over the half-spacing shift was small and not statistically significant.
+
+12
+00:02:06,000 --> 00:02:19,000
+This is a simulation study, not a medical device. On a new error shape, the simple half-shift did slightly better, so real phantom validation is the next step.
+
+13
+00:02:19,000 --> 00:02:28,000
+DoseBlind AI: detect the unseen, measure with confidence. Thank you!

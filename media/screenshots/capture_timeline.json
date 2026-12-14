@@ -1,0 +1,106 @@
+[
+ {
+  "t": 4.89,
+  "event": "screenshot 01_overview.png"
+ },
+ {
+  "t": 6.51,
+  "event": "screenshot 02_overview_status.png"
+ },
+ {
+  "t": 8.47,
+  "event": "page Simulation Lab"
+ },
+ {
+  "t": 13.7,
+  "event": "controls set"
+ },
+ {
+  "t": 13.74,
+  "event": "screenshot 03_lab_controls.png"
+ },
+ {
+  "t": 13.78,
+  "event": "click Generate Scenario"
+ },
+ {
+  "t": 16.15,
+  "event": "click Run Initial Measurement"
+ },
+ {
+  "t": 18.42,
+  "event": "screenshot 04_lab_initial_measurement.png"
+ },
+ {
+  "t": 18.46,
+  "event": "click Analyze Blind Spots"
+ },
+ {
+  "t": 22.28,
+  "event": "screenshot 05_lab_risk_map.png"
+ },
+ {
+  "t": 22.31,
+  "event": "click Run AI Recommendation"
+ },
+ {
+  "t": 26.08,
+  "event": "screenshot 06_lab_recommendation.png"
+ },
+ {
+  "t": 26.13,
+  "event": "click Perform Supplementary Measurement"
+ },
+ {
+  "t": 28.38,
+  "event": "click Compare Results"
+ },
+ {
+  "t": 32.15,
+  "event": "screenshot 07_lab_comparison.png"
+ },
+ {
+  "t": 36.74,
+  "event": "screenshot 08_lab_ground_truth.png"
+ },
+ {
+  "t": 38.73,
+  "event": "page AI Analysis"
+ },
+ {
+  "t": 38.78,
+  "event": "screenshot 09_ai_analysis.png"
+ },
+ {
+  "t": 40.34,
+  "event": "screenshot 10_ai_ranking.png"
+ },
+ {
+  "t": 42.29,
+  "event": "page Performance & Validation"
+ },
+ {
+  "t": 43.86,
+  "event": "screenshot 11_performance.png"
+ },
+ {
+  "t": 45.44,
+  "event": "screenshot 12_performance_table.png"
+ },
+ {
+  "t": 47.39,
+  "event": "page Scientific Background"
+ },
+ {
+  "t": 47.47,
+  "event": "screenshot 13_science.png"
+ },
+ {
+  "t": 49.42,
+  "event": "page About"
+ },
+ {
+  "t": 49.49,
+  "event": "screenshot 14_about.png"
+ }
+]

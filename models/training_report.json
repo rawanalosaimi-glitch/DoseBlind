@@ -1,0 +1,151 @@
+{
+  "selected_model": "hgb_large",
+  "candidates": {
+    "hgb_small": {
+      "val_average_precision": 0.11591851611014525,
+      "val_roc_auc": 0.9393100633382198,
+      "fit_seconds": 9.211210250854492
+    },
+    "hgb_large": {
+      "val_average_precision": 0.14820315931817804,
+      "val_roc_auc": 0.9573501110981758,
+      "fit_seconds": 63.509108781814575
+    },
+    "logistic_regression_baseline": {
+      "val_average_precision": 0.004828947545779895,
+      "val_roc_auc": 0.7172443268239526
+    }
+  },
+  "test_pixel_metrics": {
+    "n_points": 2050307,
+    "prevalence": 0.003053689032910681,
+    "roc_auc": 0.9328359192836835,
+    "average_precision": 0.21165362459249576,
+    "brier_calibrated": 0.002614220409758601,
+    "brier_uncalibrated": 0.00262319996628354,
+    "mean_ensemble_sd": 0.0012987993322341647,
+    "reliability": [
+      {
+        "bin": "0.0-0.1",
+        "n": 2039104,
+        "mean_pred": 0.0013073864366645587,
+        "obs_freq": 0.001757634725840369
+      },
+      {
+        "bin": "0.1-0.2",
+        "n": 6266,
+        "mean_pred": 0.16340186028553602,
+        "obs_freq": 0.13214171720395787
+      },
+      {
+        "bin": "0.2-0.3",
+        "n": 2980,
+        "mean_pred": 0.25241995386096916,
+        "obs_freq": 0.28691275167785235
+      },
+      {
+        "bin": "0.3-0.4",
+        "n": 272,
+        "mean_pred": 0.3233577798123895,
+        "obs_freq": 0.40441176470588236
+      },
+      {
+        "bin": "0.4-0.5",
+        "n": 825,
+        "mean_pred": 0.43488565064690193,
+        "obs_freq": 0.4993939393939394
+      },
+      {
+        "bin": "0.5-0.6",
+        "n": 50,
+        "mean_pred": 0.5392262230124077,
+        "obs_freq": 0.48
+      },
+      {
+        "bin": "0.6-0.7",
+        "n": 810,
+        "mean_pred": 0.6664707373934281,
+        "obs_freq": 0.5530864197530864
+      },
+      {
+        "bin": "0.7-0.8",
+        "n": 0,
+        "mean_pred": null,
+        "obs_freq": null
+      },
+      {
+        "bin": "0.8-0.9",
+        "n": 0,
+        "mean_pred": null,
+        "obs_freq": null
+      },
+      {
+        "bin": "0.9-1.0",
+        "n": 0,
+        "mean_pred": null,
+        "obs_freq": null
+      }
+    ],
+    "permutation_importance_delta_AP": {
+      "absidw_res4": 0.14721695527373874,
+      "max_absres4": 0.12908178651323832,
+      "max_z4": 0.12080608375442514,
+      "z_nn": 0.06770514867156918,
+      "absres_nn": 0.05013784832273971,
+      "spacing_mm": 0.04421669770753811,
+      "mean_absres8": 0.039939536673067294,
+      "ref_dose": 0.038909453871294214,
+      "n_flags_local": 0.03313885821933957,
+      "dist_nn_mm": 0.009401496335307846,
+      "det_size_mm": 0.0018236305585219714,
+      "std_res4": 0.00045341046619565284,
+      "idw_res4": 0.00030768659440777446,
+      "ref_curv": -0.0011368117223661822,
+      "dist_nn_rel": -0.0023807063489944824,
+      "size_over_spacing": -0.004898115038583034,
+      "res_nn": -0.008783725087613103,
+      "noise_rel_pct": -0.009708168083985863,
+      "ref_grad": -0.01570626080679932
+    }
+  },
+  "n_train_scenarios": 800,
+  "n_val_scenarios": 200,
+  "n_test_scenarios": 600,
+  "train_rows": 1202914,
+  "train_positive_fraction": 0.006634722016702774,
+  "label": "grid point lies inside an out-of-tolerance region (|d_j| >= 3 % of D_ref,max) of a deviation j that the initial measurement did NOT detect",
+  "features": [
+    "dist_nn_mm",
+    "dist_nn_rel",
+    "ref_dose",
+    "ref_grad",
+    "ref_curv",
+    "res_nn",
+    "absres_nn",
+    "z_nn",
+    "idw_res4",
+    "absidw_res4",
+    "max_absres4",
+    "max_z4",
+    "std_res4",
+    "mean_absres8",
+    "n_flags_local",
+    "spacing_mm",
+    "det_size_mm",
+    "noise_rel_pct",
+    "size_over_spacing"
+  ],
+  "params": {
+    "max_iter": 300,
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 63,
+    "min_samples_leaf": 40,
+    "l2_regularization": 1.0
+  },
+  "ensemble_members": 5,
+  "quick": false,
+  "python": "3.13.18",
+  "sklearn": "1.10.0",
+  "numpy": "2.5.3",
+  "train_seconds": 228.9482548236847
+}

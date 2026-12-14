@@ -1,0 +1,4 @@
+# Only needed to rebuild the report/deck/media (not needed to run the app)
+python-pptx==1.0.2
+pillow==13.0.0.post1
+playwright

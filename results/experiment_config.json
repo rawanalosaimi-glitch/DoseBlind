@@ -1,0 +1,81 @@
+{
+  "experiment": {
+    "description": "DoseBlind AI experiment configuration. All values are illustrative simulation settings for synthetic planar-dose QA scenarios; they are not vendor specifications.",
+    "tolerance_pct": 3.0,
+    "low_dose_cut_pct": 10.0,
+    "n_train": 800,
+    "n_val": 200,
+    "n_test": 600,
+    "n_stress": 200,
+    "max_negatives_per_train_scenario": 1500,
+    "ensemble_members": 5,
+    "model_candidates": {
+      "hgb_small": {
+        "max_iter": 200,
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 40
+      },
+      "hgb_large": {
+        "max_iter": 300,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 63,
+        "min_samples_leaf": 40,
+        "l2_regularization": 1.0
+      }
+    },
+    "distributions": {
+      "spacing_mm": [
+        5.0,
+        7.0,
+        10.0
+      ],
+      "detector_size_mm": [
+        0.8,
+        2.5,
+        5.0
+      ],
+      "noise_rel": [
+        0.003,
+        0.01
+      ],
+      "array_extent_mm": 100.0,
+      "field_size_mm": [
+        40.0,
+        75.0
+      ],
+      "n_deviations_max": 3,
+      "sigma_mm": [
+        1.5,
+        6.0
+      ],
+      "extended_prob": 0.15,
+      "extended_sigma_mm": [
+        6.0,
+        14.0
+      ],
+      "amplitude_pct": [
+        4.0,
+        12.0
+      ],
+      "edge_prob": 0.3
+    },
+    "bootstrap_resamples": 2000,
+    "global_seed": 2026,
+    "label": "missed_out_of_tolerance",
+    "prior_weight": 0.01
+  },
+  "n_test": 600,
+  "n_stress": 200,
+  "strategies": [
+    "single",
+    "random",
+    "fixed_half",
+    "heuristic_geom",
+    "heuristic_resid",
+    "ai",
+    "oracle"
+  ],
+  "stress_test": "elongated stripe deviations (1-2 mm half-width, 15-35 mm long), a shape never seen in training",
+  "model_path": "models/risk_model.joblib"
+}

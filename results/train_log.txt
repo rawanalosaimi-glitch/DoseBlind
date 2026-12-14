@@ -1,0 +1,5 @@
+rows train=1202914 (pos 0.007) val=669719 test=2050307  [19s]
+hgb_small {'val_average_precision': 0.11591851611014525, 'val_roc_auc': 0.9393100633382198, 'fit_seconds': 9.211210250854492}
+hgb_large {'val_average_precision': 0.14820315931817804, 'val_roc_auc': 0.9573501110981758, 'fit_seconds': 63.509108781814575}
+TEST {'n_points': 2050307, 'prevalence': 0.003053689032910681, 'roc_auc': 0.9328359192836835, 'average_precision': 0.21165362459249576, 'brier_calibrated': 0.002614220409758601, 'brier_uncalibrated': 0.00262319996628354, 'mean_ensemble_sd': 0.0012987993322341647}
+saved /home/user/ALARAD-radiation-safety/DoseBlind-AI/models/risk_model.joblib total 229s

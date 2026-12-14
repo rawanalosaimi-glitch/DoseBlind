@@ -1,0 +1,15 @@
+Python
+NumPy
+SciPy
+pandas
+scikit-learn
+joblib
+Streamlit
+Plotly
+Matplotlib
+pytest
+Playwright (screenshots)
+FFmpeg (demo video)
+Pillow
+python-pptx
+Chromium (PDF rendering)

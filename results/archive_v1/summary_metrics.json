@@ -1,0 +1,1269 @@
+{
+  "generated_unix": 1797243885,
+  "runtime_seconds": 51.0,
+  "model": "models/risk_model.joblib",
+  "note": "Synthetic simulation results; not clinical evidence. 'oracle' uses ground truth and is not deployable.",
+  "budget_note": "single = 1 measurement; all other strategies = 2 measurements (initial + 1 supplementary).",
+  "ci_method": "95% percentile cluster bootstrap over scenarios, B=2000; McNemar exact test on paired per-deviation outcomes",
+  "test": {
+    "n_scenarios": 600,
+    "n_deviations": 878,
+    "strategies": {
+      "single": {
+        "measurements_per_scenario": 1,
+        "sensitivity": [
+          0.8143507972665148,
+          0.7883020404919434,
+          0.8409907257186376
+        ],
+        "missed_rate": [
+          0.18564920273348517,
+          0.15900927428136236,
+          0.2116979595080566
+        ],
+        "rescue_rate_of_initially_missed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "flag_precision": [
+          0.8513327837317944,
+          0.8213950888778442,
+          0.8772992433120309
+        ],
+        "control_false_alarm_rate": [
+          0.3973509933774834,
+          0.31788079470198677,
+          0.4768211920529801
+        ],
+        "control_specificity": [
+          0.6026490066225165,
+          0.5231788079470199,
+          0.6821192052980132
+        ],
+        "mean_false_flags_per_scenario": 0.9016666666666666,
+        "mean_oot_sampled_fraction": 0.3972640768320407,
+        "extra_deviations_detected_per_100_supplementary_measurements": 0.0,
+        "median_selection_runtime_ms": 0.07,
+        "n_scenarios": 600,
+        "n_deviations": 878,
+        "n_control_scenarios": 151
+      },
+      "random": {
+        "measurements_per_scenario": 2,
+        "sensitivity": [
+          0.8838268792710706,
+          0.8626126126126126,
+          0.9062509267497034
+        ],
+        "missed_rate": [
+          0.11617312072892938,
+          0.09374907325029658,
+          0.13738738738738743
+        ],
+        "rescue_rate_of_initially_missed": [
+          0.37423312883435583,
+          0.2980067341320039,
+          0.4492837883383889
+        ],
+        "flag_precision": [
+          0.8506849315068493,
+          0.8236515605816372,
+          0.8760069632210894
+        ],
+        "control_false_alarm_rate": [
+          0.5033112582781457,
+          0.423841059602649,
+          0.5827814569536424
+        ],
+        "control_specificity": [
+          0.4966887417218543,
+          0.41721854304635764,
+          0.576158940397351
+        ],
+        "mean_false_flags_per_scenario": 1.8166666666666667,
+        "mean_oot_sampled_fraction": 0.5535646210539543,
+        "extra_deviations_detected_per_100_supplementary_measurements": 10.166666666666666,
+        "median_selection_runtime_ms": 0.1,
+        "n_scenarios": 600,
+        "n_deviations": 878,
+        "n_control_scenarios": 151
+      },
+      "fixed_half": {
+        "measurements_per_scenario": 2,
+        "sensitivity": [
+          0.8986332574031891,
+          0.877738090106471,
+          0.9176534308136024
+        ],
+        "missed_rate": [
+          0.10136674259681089,
+          0.0823465691863976,
+          0.12226190989352903
+        ],
+        "rescue_rate_of_initially_missed": [
+          0.4539877300613497,
+          0.3783665933375236,
+          0.5333333333333333
+        ],
+        "flag_precision": [
+          0.8445771684539161,
+          0.8171483765007136,
+          0.8696933811905913
+        ],
+        "control_false_alarm_rate": [
+          0.5231788079470199,
+          0.44370860927152317,
+          0.6026490066225165
+        ],
+        "control_specificity": [
+          0.4768211920529801,
+          0.3973509933774835,
+          0.5562913907284768
+        ],
+        "mean_false_flags_per_scenario": 1.9083333333333334,
+        "mean_oot_sampled_fraction": 0.6087146183382796,
+        "extra_deviations_detected_per_100_supplementary_measurements": 12.333333333333334,
+        "median_selection_runtime_ms": 0.07,
+        "n_scenarios": 600,
+        "n_deviations": 878,
+        "n_control_scenarios": 151
+      },
+      "heuristic_geom": {
+        "measurements_per_scenario": 2,
+        "sensitivity": [
+          0.8986332574031891,
+          0.8779090770603469,
+          0.9180892292672942
+        ],
+        "missed_rate": [
+          0.10136674259681089,
+          0.0819107707327058,
+          0.12209092293965307
+        ],
+        "rescue_rate_of_initially_missed": [
+          0.4539877300613497,
+          0.37157651909296163,
+          0.5346022112726835
+        ],
+        "flag_precision": [
+          0.8447692515902017,
+          0.816116608292199,
+          0.8714385019895315
+        ],
+        "control_false_alarm_rate": [
+          0.4900662251655629,
+          0.4105960264900662,
+          0.5695364238410596
+        ],
+        "control_specificity": [
+          0.509933774834437,
+          0.4304635761589404,
+          0.5894039735099338
+        ],
+        "mean_false_flags_per_scenario": 1.9116666666666666,
+        "mean_oot_sampled_fraction": 0.6079783007331553,
+        "extra_deviations_detected_per_100_supplementary_measurements": 12.333333333333334,
+        "median_selection_runtime_ms": 9.780000000000001,
+        "n_scenarios": 600,
+        "n_deviations": 878,
+        "n_control_scenarios": 151
+      },
+      "heuristic_resid": {
+        "measurements_per_scenario": 2,
+        "sensitivity": [
+          0.89749430523918,
+          0.876416915080639,
+          0.9171528588098017
+        ],
+        "missed_rate": [
+          0.10250569476082005,
+          0.08284714119019831,
+          0.12358308491936099
+        ],
+        "rescue_rate_of_initially_missed": [
+          0.44785276073619634,
+          0.367735134084726,
+          0.5306185437137818
+        ],
+        "flag_precision": [
+          0.8448532395509265,
+          0.8160203574413148,
+          0.8698504634685953
+        ],
+        "control_false_alarm_rate": [
+          0.4900662251655629,
+          0.4105960264900662,
+          0.5695364238410596
+        ],
+        "control_specificity": [
+          0.509933774834437,
+          0.4304635761589404,
+          0.5894039735099338
+        ],
+        "mean_false_flags_per_scenario": 1.9116666666666666,
+        "mean_oot_sampled_fraction": 0.6079968448318368,
+        "extra_deviations_detected_per_100_supplementary_measurements": 12.166666666666666,
+        "median_selection_runtime_ms": 9.565000000000001,
+        "n_scenarios": 600,
+        "n_deviations": 878,
+        "n_control_scenarios": 151
+      },
+      "ai": {
+        "measurements_per_scenario": 2,
+        "sensitivity": [
+          0.8849658314350797,
+          0.8628560090702948,
+          0.9068183664926623
+        ],
+        "missed_rate": [
+          0.11503416856492032,
+          0.09318163350733766,
+          0.1371439909297052
+        ],
+        "rescue_rate_of_initially_missed": [
+          0.3803680981595092,
+          0.30906911581569113,
+          0.45963397216594143
+        ],
+        "flag_precision": [
+          0.8557100829098689,
+          0.8296451510117308,
+          0.8770655557311868
+        ],
+        "control_false_alarm_rate": [
+          0.4966887417218543,
+          0.4105960264900662,
+          0.5761589403973509
+        ],
+        "control_specificity": [
+          0.5033112582781457,
+          0.42384105960264906,
+          0.5894039735099338
+        ],
+        "mean_false_flags_per_scenario": 1.7983333333333333,
+        "mean_oot_sampled_fraction": 0.5470929207667543,
+        "extra_deviations_detected_per_100_supplementary_measurements": 10.333333333333334,
+        "median_selection_runtime_ms": 125.345,
+        "n_scenarios": 600,
+        "n_deviations": 878,
+        "n_control_scenarios": 151,
+        "status_counts": {
+          "not_distinguishable": 364,
+          "ok": 119,
+          "low_evidence": 117
+        }
+      },
+      "oracle": {
+        "measurements_per_scenario": 2,
+        "sensitivity": [
+          0.928246013667426,
+          0.910549560782382,
+          0.9444460842188115
+        ],
+        "missed_rate": [
+          0.07175398633257402,
+          0.05555391578118851,
+          0.08945043921761797
+        ],
+        "rescue_rate_of_initially_missed": [
+          0.6134969325153374,
+          0.5374910714285714,
+          0.6875099522292993
+        ],
+        "flag_precision": [
+          0.8580425085279454,
+          0.8329724649030789,
+          0.8817873691298841
+        ],
+        "control_false_alarm_rate": [
+          0.46357615894039733,
+          0.3839403973509934,
+          0.543046357615894
+        ],
+        "control_specificity": [
+          0.5364238410596027,
+          0.45695364238410596,
+          0.6160596026490066
+        ],
+        "mean_false_flags_per_scenario": 1.8033333333333332,
+        "mean_oot_sampled_fraction": 0.5916293392922269,
+        "extra_deviations_detected_per_100_supplementary_measurements": 16.666666666666668,
+        "median_selection_runtime_ms": 5.155,
+        "n_scenarios": 600,
+        "n_deviations": 878,
+        "n_control_scenarios": 151
+      }
+    },
+    "paired_ai_vs": {
+      "ai_minus_random": {
+        "sensitivity_difference": [
+          0.001138952164009055,
+          -0.013440886746256217,
+          0.015659955257270708
+        ],
+        "ai_only_detected": 24,
+        "other_only_detected": 23,
+        "mcnemar_exact_p": 1.0
+      },
+      "ai_minus_fixed_half": {
+        "sensitivity_difference": [
+          -0.013667425968109437,
+          -0.027845276839149315,
+          0.0011389846312886418
+        ],
+        "ai_only_detected": 16,
+        "other_only_detected": 28,
+        "mcnemar_exact_p": 0.09614175442061423
+      },
+      "ai_minus_heuristic_geom": {
+        "sensitivity_difference": [
+          -0.013667425968109437,
+          -0.02951275668145697,
+          0.002320320509361747
+        ],
+        "ai_only_detected": 19,
+        "other_only_detected": 31,
+        "mcnemar_exact_p": 0.11892045255943628
+      },
+      "ai_minus_heuristic_resid": {
+        "sensitivity_difference": [
+          -0.01252847380410027,
+          -0.028763744405158595,
+          0.0033821871476888976
+        ],
+        "ai_only_detected": 19,
+        "other_only_detected": 30,
+        "mcnemar_exact_p": 0.15240777196147803
+      },
+      "ai_minus_single": {
+        "sensitivity_difference": [
+          0.07061503416856485,
+          0.05299539170506917,
+          0.08833601257660864
+        ],
+        "ai_only_detected": 62,
+        "other_only_detected": 0,
+        "mcnemar_exact_p": 4.336808689942018e-19
+      }
+    },
+    "stratified_sensitivity": {
+      "spacing_mm": [
+        {
+          "spacing_mm": 5.0,
+          "n_deviations": 312,
+          "det_single": 0.936,
+          "det_random": 0.968,
+          "det_fixed_half": 0.968,
+          "det_heuristic_geom": 0.978,
+          "det_heuristic_resid": 0.978,
+          "det_ai": 0.968,
+          "det_oracle": 0.974
+        },
+        {
+          "spacing_mm": 7.0,
+          "n_deviations": 243,
+          "det_single": 0.827,
+          "det_random": 0.889,
+          "det_fixed_half": 0.914,
+          "det_heuristic_geom": 0.905,
+          "det_heuristic_resid": 0.901,
+          "det_ai": 0.901,
+          "det_oracle": 0.947
+        },
+        {
+          "spacing_mm": 10.0,
+          "n_deviations": 323,
+          "det_single": 0.687,
+          "det_random": 0.799,
+          "det_fixed_half": 0.82,
+          "det_heuristic_geom": 0.817,
+          "det_heuristic_resid": 0.817,
+          "det_ai": 0.793,
+          "det_oracle": 0.87
+        }
+      ],
+      "det_size_mm": [
+        {
+          "det_size_mm": 0.8,
+          "n_deviations": 324,
+          "det_single": 0.846,
+          "det_random": 0.892,
+          "det_fixed_half": 0.907,
+          "det_heuristic_geom": 0.91,
+          "det_heuristic_resid": 0.91,
+          "det_ai": 0.904,
+          "det_oracle": 0.941
+        },
+        {
+          "det_size_mm": 2.5,
+          "n_deviations": 352,
+          "det_single": 0.832,
+          "det_random": 0.898,
+          "det_fixed_half": 0.918,
+          "det_heuristic_geom": 0.92,
+          "det_heuristic_resid": 0.918,
+          "det_ai": 0.892,
+          "det_oracle": 0.94
+        },
+        {
+          "det_size_mm": 5.0,
+          "n_deviations": 202,
+          "det_single": 0.733,
+          "det_random": 0.847,
+          "det_fixed_half": 0.851,
+          "det_heuristic_geom": 0.842,
+          "det_heuristic_resid": 0.842,
+          "det_ai": 0.842,
+          "det_oracle": 0.886
+        }
+      ],
+      "noise_bin": [
+        {
+          "noise_bin": "0.5-1.0",
+          "n_deviations": 304,
+          "det_single": 0.816,
+          "det_random": 0.901,
+          "det_fixed_half": 0.911,
+          "det_heuristic_geom": 0.905,
+          "det_heuristic_resid": 0.905,
+          "det_ai": 0.891,
+          "det_oracle": 0.941
+        },
+        {
+          "noise_bin": "1.0-1.5",
+          "n_deviations": 337,
+          "det_single": 0.795,
+          "det_random": 0.861,
+          "det_fixed_half": 0.899,
+          "det_heuristic_geom": 0.905,
+          "det_heuristic_resid": 0.902,
+          "det_ai": 0.872,
+          "det_oracle": 0.917
+        },
+        {
+          "noise_bin": "1.5-2.0",
+          "n_deviations": 237,
+          "det_single": 0.84,
+          "det_random": 0.895,
+          "det_fixed_half": 0.882,
+          "det_heuristic_geom": 0.882,
+          "det_heuristic_resid": 0.882,
+          "det_ai": 0.895,
+          "det_oracle": 0.928
+        }
+      ],
+      "field_type": [
+        {
+          "field_type": "circular",
+          "n_deviations": 191,
+          "det_single": 0.78,
+          "det_random": 0.89,
+          "det_fixed_half": 0.874,
+          "det_heuristic_geom": 0.88,
+          "det_heuristic_resid": 0.88,
+          "det_ai": 0.864,
+          "det_oracle": 0.901
+        },
+        {
+          "field_type": "high_gradient",
+          "n_deviations": 148,
+          "det_single": 0.845,
+          "det_random": 0.919,
+          "det_fixed_half": 0.939,
+          "det_heuristic_geom": 0.946,
+          "det_heuristic_resid": 0.939,
+          "det_ai": 0.912,
+          "det_oracle": 0.959
+        },
+        {
+          "field_type": "multi_region",
+          "n_deviations": 186,
+          "det_single": 0.839,
+          "det_random": 0.876,
+          "det_fixed_half": 0.903,
+          "det_heuristic_geom": 0.914,
+          "det_heuristic_resid": 0.914,
+          "det_ai": 0.898,
+          "det_oracle": 0.925
+        },
+        {
+          "field_type": "rectangular",
+          "n_deviations": 160,
+          "det_single": 0.825,
+          "det_random": 0.888,
+          "det_fixed_half": 0.906,
+          "det_heuristic_geom": 0.894,
+          "det_heuristic_resid": 0.894,
+          "det_ai": 0.894,
+          "det_oracle": 0.925
+        },
+        {
+          "field_type": "wedged",
+          "n_deviations": 193,
+          "det_single": 0.793,
+          "det_random": 0.855,
+          "det_fixed_half": 0.881,
+          "det_heuristic_geom": 0.87,
+          "det_heuristic_resid": 0.87,
+          "det_ai": 0.865,
+          "det_oracle": 0.938
+        }
+      ],
+      "sigma_bin": [
+        {
+          "sigma_bin": "1.5-2.5",
+          "n_deviations": 156,
+          "det_single": 0.468,
+          "det_random": 0.628,
+          "det_fixed_half": 0.654,
+          "det_heuristic_geom": 0.667,
+          "det_heuristic_resid": 0.66,
+          "det_ai": 0.615,
+          "det_oracle": 0.763
+        },
+        {
+          "sigma_bin": "2.5-4",
+          "n_deviations": 241,
+          "det_single": 0.772,
+          "det_random": 0.871,
+          "det_fixed_half": 0.905,
+          "det_heuristic_geom": 0.9,
+          "det_heuristic_resid": 0.9,
+          "det_ai": 0.892,
+          "det_oracle": 0.938
+        },
+        {
+          "sigma_bin": "4-6",
+          "n_deviations": 343,
+          "det_single": 0.936,
+          "det_random": 0.968,
+          "det_fixed_half": 0.971,
+          "det_heuristic_geom": 0.968,
+          "det_heuristic_resid": 0.968,
+          "det_ai": 0.962,
+          "det_oracle": 0.974
+        },
+        {
+          "sigma_bin": "6-14 (extended)",
+          "n_deviations": 138,
+          "det_single": 0.978,
+          "det_random": 0.986,
+          "det_fixed_half": 0.986,
+          "det_heuristic_geom": 0.986,
+          "det_heuristic_resid": 0.986,
+          "det_ai": 0.986,
+          "det_oracle": 0.986
+        }
+      ],
+      "amp_bin": [
+        {
+          "amp_bin": "4-6",
+          "n_deviations": 222,
+          "det_single": 0.658,
+          "det_random": 0.77,
+          "det_fixed_half": 0.793,
+          "det_heuristic_geom": 0.802,
+          "det_heuristic_resid": 0.802,
+          "det_ai": 0.784,
+          "det_oracle": 0.856
+        },
+        {
+          "amp_bin": "6-9",
+          "n_deviations": 342,
+          "det_single": 0.822,
+          "det_random": 0.886,
+          "det_fixed_half": 0.898,
+          "det_heuristic_geom": 0.898,
+          "det_heuristic_resid": 0.895,
+          "det_ai": 0.889,
+          "det_oracle": 0.927
+        },
+        {
+          "amp_bin": "9-12",
+          "n_deviations": 314,
+          "det_single": 0.917,
+          "det_random": 0.962,
+          "det_fixed_half": 0.975,
+          "det_heuristic_geom": 0.968,
+          "det_heuristic_resid": 0.968,
+          "det_ai": 0.952,
+          "det_oracle": 0.981
+        }
+      ],
+      "type": [
+        {
+          "type": "cold",
+          "n_deviations": 434,
+          "det_single": 0.829,
+          "det_random": 0.896,
+          "det_fixed_half": 0.903,
+          "det_heuristic_geom": 0.899,
+          "det_heuristic_resid": 0.899,
+          "det_ai": 0.894,
+          "det_oracle": 0.933
+        },
+        {
+          "type": "hot",
+          "n_deviations": 444,
+          "det_single": 0.8,
+          "det_random": 0.872,
+          "det_fixed_half": 0.894,
+          "det_heuristic_geom": 0.899,
+          "det_heuristic_resid": 0.896,
+          "det_ai": 0.876,
+          "det_oracle": 0.923
+        }
+      ],
+      "n_dev_in_scenario": [
+        {
+          "n_dev_in_scenario": 1,
+          "n_deviations": 158,
+          "det_single": 0.829,
+          "det_random": 0.924,
+          "det_fixed_half": 0.924,
+          "det_heuristic_geom": 0.924,
+          "det_heuristic_resid": 0.924,
+          "det_ai": 0.943,
+          "det_oracle": 0.987
+        },
+        {
+          "n_dev_in_scenario": 2,
+          "n_deviations": 306,
+          "det_single": 0.83,
+          "det_random": 0.889,
+          "det_fixed_half": 0.899,
+          "det_heuristic_geom": 0.899,
+          "det_heuristic_resid": 0.899,
+          "det_ai": 0.879,
+          "det_oracle": 0.925
+        },
+        {
+          "n_dev_in_scenario": 3,
+          "n_deviations": 414,
+          "det_single": 0.797,
+          "det_random": 0.865,
+          "det_fixed_half": 0.889,
+          "det_heuristic_geom": 0.889,
+          "det_heuristic_resid": 0.886,
+          "det_ai": 0.867,
+          "det_oracle": 0.908
+        }
+      ]
+    }
+  },
+  "stress": {
+    "n_scenarios": 200,
+    "n_deviations": 266,
+    "strategies": {
+      "single": {
+        "measurements_per_scenario": 1,
+        "sensitivity": [
+          0.6240601503759399,
+          0.5605946684894053,
+          0.6859213235074738
+        ],
+        "missed_rate": [
+          0.37593984962406013,
+          0.3140786764925262,
+          0.4394053315105947
+        ],
+        "rescue_rate_of_initially_missed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "flag_precision": [
+          0.6377473363774734,
+          0.5661117460875681,
+          0.7115208629772511
+        ],
+        "control_false_alarm_rate": [
+          0.4375,
+          0.3125,
+          0.5625
+        ],
+        "control_specificity": [
+          0.5625,
+          0.4375,
+          0.6875
+        ],
+        "mean_false_flags_per_scenario": 1.19,
+        "mean_oot_sampled_fraction": 0.38066058627621946,
+        "extra_deviations_detected_per_100_supplementary_measurements": 0.0,
+        "median_selection_runtime_ms": 0.07,
+        "n_scenarios": 200,
+        "n_deviations": 266,
+        "n_control_scenarios": 64
+      },
+      "random": {
+        "measurements_per_scenario": 2,
+        "sensitivity": [
+          0.8082706766917294,
+          0.7529868760253106,
+          0.8571428571428571
+        ],
+        "missed_rate": [
+          0.19172932330827064,
+          0.1428571428571429,
+          0.24701312397468944
+        ],
+        "rescue_rate_of_initially_missed": [
+          0.49,
+          0.39558270676691726,
+          0.5904870129870129
+        ],
+        "flag_precision": [
+          0.6355140186915887,
+          0.5706480147305171,
+          0.7032014233584913
+        ],
+        "control_false_alarm_rate": [
+          0.546875,
+          0.421875,
+          0.671875
+        ],
+        "control_specificity": [
+          0.453125,
+          0.328125,
+          0.578125
+        ],
+        "mean_false_flags_per_scenario": 2.34,
+        "mean_oot_sampled_fraction": 0.533450433511475,
+        "extra_deviations_detected_per_100_supplementary_measurements": 24.5,
+        "median_selection_runtime_ms": 0.1,
+        "n_scenarios": 200,
+        "n_deviations": 266,
+        "n_control_scenarios": 64
+      },
+      "fixed_half": {
+        "measurements_per_scenario": 2,
+        "sensitivity": [
+          0.9060150375939849,
+          0.8638046146998435,
+          0.9442608354654974
+        ],
+        "missed_rate": [
+          0.09398496240601506,
+          0.05573916453450256,
+          0.1361953853001565
+        ],
+        "rescue_rate_of_initially_missed": [
+          0.75,
+          0.6504854368932039,
+          0.8376126126126126
+        ],
+        "flag_precision": [
+          0.648854961832061,
+          0.5768734708478929,
+          0.7162100617828773
+        ],
+        "control_false_alarm_rate": [
+          0.546875,
+          0.421875,
+          0.671875
+        ],
+        "control_specificity": [
+          0.453125,
+          0.328125,
+          0.578125
+        ],
+        "mean_false_flags_per_scenario": 2.3,
+        "mean_oot_sampled_fraction": 0.5955296737147561,
+        "extra_deviations_detected_per_100_supplementary_measurements": 37.5,
+        "median_selection_runtime_ms": 0.07,
+        "n_scenarios": 200,
+        "n_deviations": 266,
+        "n_control_scenarios": 64
+      },
+      "heuristic_geom": {
+        "measurements_per_scenario": 2,
+        "sensitivity": [
+          0.8721804511278195,
+          0.8252005471575629,
+          0.9145121356087897
+        ],
+        "missed_rate": [
+          0.1278195488721805,
+          0.08548786439121026,
+          0.17479945284243714
+        ],
+        "rescue_rate_of_initially_missed": [
+          0.66,
+          0.5604070660522273,
+          0.7647058823529411
+        ],
+        "flag_precision": [
+          0.6374807987711214,
+          0.5682477620111317,
+          0.7026127518315017
+        ],
+        "control_false_alarm_rate": [
+          0.546875,
+          0.421875,
+          0.671875
+        ],
+        "control_specificity": [
+          0.453125,
+          0.328125,
+          0.578125
+        ],
+        "mean_false_flags_per_scenario": 2.36,
+        "mean_oot_sampled_fraction": 0.5913299191781624,
+        "extra_deviations_detected_per_100_supplementary_measurements": 33.0,
+        "median_selection_runtime_ms": 9.83,
+        "n_scenarios": 200,
+        "n_deviations": 266,
+        "n_control_scenarios": 64
+      },
+      "heuristic_resid": {
+        "measurements_per_scenario": 2,
+        "sensitivity": [
+          0.8759398496240601,
+          0.8295432522903453,
+          0.9181511198719391
+        ],
+        "missed_rate": [
+          0.12406015037593987,
+          0.08184888012806091,
+          0.1704567477096547
+        ],
+        "rescue_rate_of_initially_missed": [
+          0.67,
+          0.5595142089093702,
+          0.7684412955465585
+        ],
+        "flag_precision": [
+          0.644119907763259,
+          0.5771943481140703,
+          0.7110930797019643
+        ],
+        "control_false_alarm_rate": [
+          0.5625,
+          0.4375,
+          0.671875
+        ],
+        "control_specificity": [
+          0.4375,
+          0.328125,
+          0.5625
+        ],
+        "mean_false_flags_per_scenario": 2.315,
+        "mean_oot_sampled_fraction": 0.5933763448684559,
+        "extra_deviations_detected_per_100_supplementary_measurements": 33.5,
+        "median_selection_runtime_ms": 9.76,
+        "n_scenarios": 200,
+        "n_deviations": 266,
+        "n_control_scenarios": 64
+      },
+      "ai": {
+        "measurements_per_scenario": 2,
+        "sensitivity": [
+          0.8421052631578947,
+          0.7919916666666666,
+          0.8913857677902621
+        ],
+        "missed_rate": [
+          0.1578947368421053,
+          0.10861423220973787,
+          0.20800833333333335
+        ],
+        "rescue_rate_of_initially_missed": [
+          0.58,
+          0.4752350235023502,
+          0.680855649303008
+        ],
+        "flag_precision": [
+          0.650375939849624,
+          0.5862857417954344,
+          0.7200323355232935
+        ],
+        "control_false_alarm_rate": [
+          0.578125,
+          0.453125,
+          0.703125
+        ],
+        "control_specificity": [
+          0.421875,
+          0.296875,
+          0.546875
+        ],
+        "mean_false_flags_per_scenario": 2.325,
+        "mean_oot_sampled_fraction": 0.5133636476829668,
+        "extra_deviations_detected_per_100_supplementary_measurements": 29.0,
+        "median_selection_runtime_ms": 123.955,
+        "n_scenarios": 200,
+        "n_deviations": 266,
+        "n_control_scenarios": 64,
+        "status_counts": {
+          "not_distinguishable": 93,
+          "low_evidence": 54,
+          "ok": 53
+        }
+      },
+      "oracle": {
+        "measurements_per_scenario": 2,
+        "sensitivity": [
+          0.943609022556391,
+          0.9154411764705882,
+          0.9693515837501097
+        ],
+        "missed_rate": [
+          0.05639097744360899,
+          0.030648416249890342,
+          0.0845588235294118
+        ],
+        "rescue_rate_of_initially_missed": [
+          0.85,
+          0.7804756097560976,
+          0.9130745341614904
+        ],
+        "flag_precision": [
+          0.7073619631901841,
+          0.6465478073530999,
+          0.7668135260656682
+        ],
+        "control_false_alarm_rate": [
+          0.484375,
+          0.359375,
+          0.609375
+        ],
+        "control_specificity": [
+          0.515625,
+          0.390625,
+          0.640625
+        ],
+        "mean_false_flags_per_scenario": 2.385,
+        "mean_oot_sampled_fraction": 0.6407774946834897,
+        "extra_deviations_detected_per_100_supplementary_measurements": 42.5,
+        "median_selection_runtime_ms": 5.345,
+        "n_scenarios": 200,
+        "n_deviations": 266,
+        "n_control_scenarios": 64
+      }
+    },
+    "paired_ai_vs": {
+      "ai_minus_random": {
+        "sensitivity_difference": [
+          0.03383458646616533,
+          -0.018450184501844994,
+          0.08921933085501865
+        ],
+        "ai_only_detected": 28,
+        "other_only_detected": 19,
+        "mcnemar_exact_p": 0.24296021728332556
+      },
+      "ai_minus_fixed_half": {
+        "sensitivity_difference": [
+          -0.06390977443609025,
+          -0.11328125,
+          -0.01438338690749533
+        ],
+        "ai_only_detected": 13,
+        "other_only_detected": 30,
+        "mcnemar_exact_p": 0.0137181850586785
+      },
+      "ai_minus_heuristic_geom": {
+        "sensitivity_difference": [
+          -0.03007518796992481,
+          -0.08550185873605942,
+          0.021365950593552712
+        ],
+        "ai_only_detected": 17,
+        "other_only_detected": 25,
+        "mcnemar_exact_p": 0.27995623852893914
+      },
+      "ai_minus_heuristic_resid": {
+        "sensitivity_difference": [
+          -0.03383458646616544,
+          -0.08727272727272728,
+          0.015881048775785517
+        ],
+        "ai_only_detected": 16,
+        "other_only_detected": 25,
+        "mcnemar_exact_p": 0.21102359760880063
+      },
+      "ai_minus_single": {
+        "sensitivity_difference": [
+          0.21804511278195482,
+          0.16917293233082709,
+          0.2699647525741722
+        ],
+        "ai_only_detected": 58,
+        "other_only_detected": 0,
+        "mcnemar_exact_p": 6.938893903907228e-18
+      }
+    },
+    "stratified_sensitivity": {
+      "spacing_mm": [
+        {
+          "spacing_mm": 5.0,
+          "n_deviations": 65,
+          "det_single": 0.785,
+          "det_random": 0.908,
+          "det_fixed_half": 1.0,
+          "det_heuristic_geom": 0.985,
+          "det_heuristic_resid": 0.985,
+          "det_ai": 0.969,
+          "det_oracle": 0.985
+        },
+        {
+          "spacing_mm": 7.0,
+          "n_deviations": 120,
+          "det_single": 0.667,
+          "det_random": 0.833,
+          "det_fixed_half": 0.942,
+          "det_heuristic_geom": 0.908,
+          "det_heuristic_resid": 0.917,
+          "det_ai": 0.867,
+          "det_oracle": 0.942
+        },
+        {
+          "spacing_mm": 10.0,
+          "n_deviations": 81,
+          "det_single": 0.432,
+          "det_random": 0.691,
+          "det_fixed_half": 0.778,
+          "det_heuristic_geom": 0.728,
+          "det_heuristic_resid": 0.728,
+          "det_ai": 0.704,
+          "det_oracle": 0.914
+        }
+      ],
+      "det_size_mm": [
+        {
+          "det_size_mm": 0.8,
+          "n_deviations": 97,
+          "det_single": 0.577,
+          "det_random": 0.732,
+          "det_fixed_half": 0.897,
+          "det_heuristic_geom": 0.876,
+          "det_heuristic_resid": 0.876,
+          "det_ai": 0.804,
+          "det_oracle": 0.959
+        },
+        {
+          "det_size_mm": 2.5,
+          "n_deviations": 92,
+          "det_single": 0.652,
+          "det_random": 0.859,
+          "det_fixed_half": 0.902,
+          "det_heuristic_geom": 0.88,
+          "det_heuristic_resid": 0.891,
+          "det_ai": 0.826,
+          "det_oracle": 0.946
+        },
+        {
+          "det_size_mm": 5.0,
+          "n_deviations": 77,
+          "det_single": 0.649,
+          "det_random": 0.844,
+          "det_fixed_half": 0.922,
+          "det_heuristic_geom": 0.857,
+          "det_heuristic_resid": 0.857,
+          "det_ai": 0.909,
+          "det_oracle": 0.922
+        }
+      ],
+      "noise_bin": [
+        {
+          "noise_bin": "0.5-1.0",
+          "n_deviations": 93,
+          "det_single": 0.559,
+          "det_random": 0.796,
+          "det_fixed_half": 0.882,
+          "det_heuristic_geom": 0.871,
+          "det_heuristic_resid": 0.882,
+          "det_ai": 0.828,
+          "det_oracle": 0.925
+        },
+        {
+          "noise_bin": "1.0-1.5",
+          "n_deviations": 81,
+          "det_single": 0.716,
+          "det_random": 0.84,
+          "det_fixed_half": 0.938,
+          "det_heuristic_geom": 0.926,
+          "det_heuristic_resid": 0.926,
+          "det_ai": 0.877,
+          "det_oracle": 0.963
+        },
+        {
+          "noise_bin": "1.5-2.0",
+          "n_deviations": 92,
+          "det_single": 0.609,
+          "det_random": 0.793,
+          "det_fixed_half": 0.902,
+          "det_heuristic_geom": 0.826,
+          "det_heuristic_resid": 0.826,
+          "det_ai": 0.826,
+          "det_oracle": 0.946
+        }
+      ],
+      "field_type": [
+        {
+          "field_type": "circular",
+          "n_deviations": 63,
+          "det_single": 0.556,
+          "det_random": 0.762,
+          "det_fixed_half": 0.857,
+          "det_heuristic_geom": 0.81,
+          "det_heuristic_resid": 0.825,
+          "det_ai": 0.857,
+          "det_oracle": 0.921
+        },
+        {
+          "field_type": "high_gradient",
+          "n_deviations": 60,
+          "det_single": 0.633,
+          "det_random": 0.783,
+          "det_fixed_half": 0.917,
+          "det_heuristic_geom": 0.9,
+          "det_heuristic_resid": 0.917,
+          "det_ai": 0.8,
+          "det_oracle": 0.967
+        },
+        {
+          "field_type": "multi_region",
+          "n_deviations": 38,
+          "det_single": 0.684,
+          "det_random": 0.789,
+          "det_fixed_half": 0.895,
+          "det_heuristic_geom": 0.842,
+          "det_heuristic_resid": 0.842,
+          "det_ai": 0.921,
+          "det_oracle": 0.947
+        },
+        {
+          "field_type": "rectangular",
+          "n_deviations": 33,
+          "det_single": 0.636,
+          "det_random": 0.758,
+          "det_fixed_half": 0.909,
+          "det_heuristic_geom": 0.818,
+          "det_heuristic_resid": 0.788,
+          "det_ai": 0.818,
+          "det_oracle": 0.909
+        },
+        {
+          "field_type": "wedged",
+          "n_deviations": 72,
+          "det_single": 0.639,
+          "det_random": 0.903,
+          "det_fixed_half": 0.944,
+          "det_heuristic_geom": 0.944,
+          "det_heuristic_resid": 0.944,
+          "det_ai": 0.833,
+          "det_oracle": 0.958
+        }
+      ],
+      "sigma_bin": [
+        {
+          "sigma_bin": "1.5-2.5",
+          "n_deviations": 266,
+          "det_single": 0.624,
+          "det_random": 0.808,
+          "det_fixed_half": 0.906,
+          "det_heuristic_geom": 0.872,
+          "det_heuristic_resid": 0.876,
+          "det_ai": 0.842,
+          "det_oracle": 0.944
+        }
+      ],
+      "amp_bin": [
+        {
+          "amp_bin": "4-6",
+          "n_deviations": 79,
+          "det_single": 0.506,
+          "det_random": 0.696,
+          "det_fixed_half": 0.81,
+          "det_heuristic_geom": 0.734,
+          "det_heuristic_resid": 0.747,
+          "det_ai": 0.772,
+          "det_oracle": 0.873
+        },
+        {
+          "amp_bin": "6-9",
+          "n_deviations": 94,
+          "det_single": 0.628,
+          "det_random": 0.798,
+          "det_fixed_half": 0.915,
+          "det_heuristic_geom": 0.883,
+          "det_heuristic_resid": 0.883,
+          "det_ai": 0.83,
+          "det_oracle": 0.968
+        },
+        {
+          "amp_bin": "9-12",
+          "n_deviations": 93,
+          "det_single": 0.72,
+          "det_random": 0.914,
+          "det_fixed_half": 0.978,
+          "det_heuristic_geom": 0.978,
+          "det_heuristic_resid": 0.978,
+          "det_ai": 0.914,
+          "det_oracle": 0.978
+        }
+      ],
+      "type": [
+        {
+          "type": "cold",
+          "n_deviations": 130,
+          "det_single": 0.646,
+          "det_random": 0.777,
+          "det_fixed_half": 0.923,
+          "det_heuristic_geom": 0.877,
+          "det_heuristic_resid": 0.885,
+          "det_ai": 0.838,
+          "det_oracle": 0.946
+        },
+        {
+          "type": "hot",
+          "n_deviations": 136,
+          "det_single": 0.603,
+          "det_random": 0.838,
+          "det_fixed_half": 0.89,
+          "det_heuristic_geom": 0.868,
+          "det_heuristic_resid": 0.868,
+          "det_ai": 0.846,
+          "det_oracle": 0.941
+        }
+      ],
+      "n_dev_in_scenario": [
+        {
+          "n_dev_in_scenario": 1,
+          "n_deviations": 47,
+          "det_single": 0.553,
+          "det_random": 0.723,
+          "det_fixed_half": 0.894,
+          "det_heuristic_geom": 0.894,
+          "det_heuristic_resid": 0.894,
+          "det_ai": 0.83,
+          "det_oracle": 0.957
+        },
+        {
+          "n_dev_in_scenario": 2,
+          "n_deviations": 96,
+          "det_single": 0.615,
+          "det_random": 0.802,
+          "det_fixed_half": 0.875,
+          "det_heuristic_geom": 0.823,
+          "det_heuristic_resid": 0.844,
+          "det_ai": 0.823,
+          "det_oracle": 0.927
+        },
+        {
+          "n_dev_in_scenario": 3,
+          "n_deviations": 123,
+          "det_single": 0.659,
+          "det_random": 0.846,
+          "det_fixed_half": 0.935,
+          "det_heuristic_geom": 0.902,
+          "det_heuristic_resid": 0.894,
+          "det_ai": 0.862,
+          "det_oracle": 0.951
+        }
+      ]
+    }
+  }
+}

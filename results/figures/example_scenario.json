@@ -1,0 +1,5 @@
+{
+  "split": "test",
+  "scenario_index": 38,
+  "selection_rule": "first held-out test scenario in which a deviation missed by the initial measurement was detected by AI-guided but not by the half-spacing shift"
+}

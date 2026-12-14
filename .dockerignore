@@ -1,0 +1,6 @@
+.venv
+__pycache__
+media/video_frames
+submission/*.mp4
+submission/*.zip
+results/archive_v1
