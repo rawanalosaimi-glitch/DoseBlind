@@ -1,0 +1,258 @@
+{
+ "note": "POST HOC exploratory analysis (not pre-registered): every rule that assigns 0/1/2 extra measurements by detector pitch, evaluated on the confirmatory physical set. Choosing the best rule on the test data is optimistic for the rules.",
+ "rules": [
+  {
+   "rule_5_7_10mm": [
+    0,
+    0,
+    0
+   ],
+   "mean_extra": 0.0,
+   "sensitivity": 0.900355871886121
+  },
+  {
+   "rule_5_7_10mm": [
+    1,
+    0,
+    0
+   ],
+   "mean_extra": 0.307,
+   "sensitivity": 0.9051008303677343
+  },
+  {
+   "rule_5_7_10mm": [
+    0,
+    1,
+    0
+   ],
+   "mean_extra": 0.34,
+   "sensitivity": 0.9276393831553974
+  },
+  {
+   "rule_5_7_10mm": [
+    0,
+    0,
+    1
+   ],
+   "mean_extra": 0.353,
+   "sensitivity": 0.9383155397390273
+  },
+  {
+   "rule_5_7_10mm": [
+    2,
+    0,
+    0
+   ],
+   "mean_extra": 0.614,
+   "sensitivity": 0.9051008303677343
+  },
+  {
+   "rule_5_7_10mm": [
+    1,
+    1,
+    0
+   ],
+   "mean_extra": 0.647,
+   "sensitivity": 0.9323843416370107
+  },
+  {
+   "rule_5_7_10mm": [
+    1,
+    0,
+    1
+   ],
+   "mean_extra": 0.66,
+   "sensitivity": 0.9430604982206405
+  },
+  {
+   "rule_5_7_10mm": [
+    0,
+    2,
+    0
+   ],
+   "mean_extra": 0.68,
+   "sensitivity": 0.9288256227758007
+  },
+  {
+   "rule_5_7_10mm": [
+    0,
+    1,
+    1
+   ],
+   "mean_extra": 0.693,
+   "sensitivity": 0.9655990510083037
+  },
+  {
+   "rule_5_7_10mm": [
+    0,
+    0,
+    2
+   ],
+   "mean_extra": 0.706,
+   "sensitivity": 0.9478054567022538
+  },
+  {
+   "rule_5_7_10mm": [
+    2,
+    1,
+    0
+   ],
+   "mean_extra": 0.954,
+   "sensitivity": 0.9323843416370107
+  },
+  {
+   "rule_5_7_10mm": [
+    2,
+    0,
+    1
+   ],
+   "mean_extra": 0.967,
+   "sensitivity": 0.9430604982206405
+  },
+  {
+   "rule_5_7_10mm": [
+    1,
+    2,
+    0
+   ],
+   "mean_extra": 0.987,
+   "sensitivity": 0.933570581257414
+  },
+  {
+   "rule_5_7_10mm": [
+    1,
+    1,
+    1
+   ],
+   "mean_extra": 1.0,
+   "sensitivity": 0.970344009489917
+  },
+  {
+   "rule_5_7_10mm": [
+    1,
+    0,
+    2
+   ],
+   "mean_extra": 1.013,
+   "sensitivity": 0.9525504151838672
+  },
+  {
+   "rule_5_7_10mm": [
+    0,
+    2,
+    1
+   ],
+   "mean_extra": 1.033,
+   "sensitivity": 0.966785290628707
+  },
+  {
+   "rule_5_7_10mm": [
+    0,
+    1,
+    2
+   ],
+   "mean_extra": 1.046,
+   "sensitivity": 0.9750889679715302
+  },
+  {
+   "rule_5_7_10mm": [
+    2,
+    2,
+    0
+   ],
+   "mean_extra": 1.294,
+   "sensitivity": 0.933570581257414
+  },
+  {
+   "rule_5_7_10mm": [
+    2,
+    1,
+    1
+   ],
+   "mean_extra": 1.307,
+   "sensitivity": 0.970344009489917
+  },
+  {
+   "rule_5_7_10mm": [
+    2,
+    0,
+    2
+   ],
+   "mean_extra": 1.32,
+   "sensitivity": 0.9525504151838672
+  },
+  {
+   "rule_5_7_10mm": [
+    1,
+    2,
+    1
+   ],
+   "mean_extra": 1.34,
+   "sensitivity": 0.9715302491103203
+  },
+  {
+   "rule_5_7_10mm": [
+    1,
+    1,
+    2
+   ],
+   "mean_extra": 1.353,
+   "sensitivity": 0.9798339264531435
+  },
+  {
+   "rule_5_7_10mm": [
+    0,
+    2,
+    2
+   ],
+   "mean_extra": 1.386,
+   "sensitivity": 0.9762752075919335
+  },
+  {
+   "rule_5_7_10mm": [
+    2,
+    2,
+    1
+   ],
+   "mean_extra": 1.647,
+   "sensitivity": 0.9715302491103203
+  },
+  {
+   "rule_5_7_10mm": [
+    2,
+    1,
+    2
+   ],
+   "mean_extra": 1.66,
+   "sensitivity": 0.9798339264531435
+  },
+  {
+   "rule_5_7_10mm": [
+    1,
+    2,
+    2
+   ],
+   "mean_extra": 1.693,
+   "sensitivity": 0.9810201660735468
+  },
+  {
+   "rule_5_7_10mm": [
+    2,
+    2,
+    2
+   ],
+   "mean_extra": 2.0,
+   "sensitivity": 0.9810201660735468
+  }
+ ],
+ "cert_alloc_1": {
+  "extra": 0.9770000000000001,
+  "sensitivity": 0.9762752075919335,
+  "rules_at_least_as_good_and_cheap": []
+ },
+ "cert_alloc_2": {
+  "extra": 1.451,
+  "sensitivity": 0.9822064056939501,
+  "rules_at_least_as_good_and_cheap": []
+ }
+}
