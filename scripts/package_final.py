@@ -90,7 +90,7 @@ def start_here(sizes, gallery):
         "07_app_ground_truth_view.png": "App screenshot: ground truth shown for teaching only (never used by the AI)",
         "08_results_sensitivity.png": "Pre-registered confirmatory results: AI-guided not better than the half-spacing shift (synthetic data)",
         "09_results_paired.png": "Paired comparisons: earlier gains on non-independent data did not replicate on independent data",
-        "10_ai_inconclusive.png": "The AI was inconclusive in about 97% of scenarios: honest, but rarely actionable",
+        "10_ai_inconclusive.png": "The AI was inconclusive in 586 of 600 (98%) scenarios: honest, but rarely actionable",
         "11_app_validation_page.png": "App screenshot: Performance & Validation page",
         "12_architecture.png": "System architecture of the implemented code",
     }

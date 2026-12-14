@@ -70,7 +70,7 @@ def main():
          ("Paired comparisons: development vs. confirmatory",
           "Earlier gains (grey, non-independent data) did not replicate on independent data (dark).")),
         ("fig", F / "fig7_ai_status.png", "10_ai_inconclusive.png",
-         ("The AI was inconclusive in ~97% of scenarios",
+         ("The AI was inconclusive in 586 of 600 (98%) scenarios",
           "It says so explicitly, but it rarely has actionable evidence. Subgroups are small (exploratory).")),
         ("copy", S / "11_performance.png", "11_app_validation_page.png", "Actual app screenshot"),
         ("copy", M / "infographics" / "system_architecture.png", "12_architecture.png", None),
